@@ -235,6 +235,7 @@ function initMenuListeners() {
   const startButton = document.getElementById('start-button')
   const decrementNButton = document.getElementById('decrement-n')
   const incrementNButton = document.getElementById('increment-n')
+  const exitButton = document.getElementById('exit-button')
   
   startButton.addEventListener('click', () => {
     markTutorialAsSeen() // Mark as seen when starting game
@@ -255,6 +256,10 @@ function initMenuListeners() {
       saveNValue(N)
       updateNTitle()
     }
+  })
+  
+  exitButton.addEventListener('click', () => {
+    returnToMenu()
   })
 }
 

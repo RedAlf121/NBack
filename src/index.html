@@ -22,11 +22,9 @@
     @keyframes tutorial-bounce {
       0%, 100% {
         transform: translateY(0);
-        opacity: 1;
       }
       50% {
         transform: translateY(-4px);
-        opacity: 0.7;
       }
     }
     @keyframes tutorial-hint-fade {
@@ -34,14 +32,14 @@
         opacity: 1;
       }
       50% {
-        opacity: 0.4;
+        opacity: 0;
       }
     }
     .tutorial-highlight {
-      animation: tutorial-bounce 2s ease-in-out infinite;
+      animation: tutorial-bounce 1s ease-in-out infinite;
     }
     .tutorial-hint-animate {
-      animation: tutorial-hint-fade 2s ease-in-out infinite;
+      animation: tutorial-hint-fade 1.4s ease-in-out infinite;
     }
   </style>
 </head>
@@ -74,15 +72,23 @@
         <a href="/tutorial.html" id="tutorial-button" class="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xl px-12 py-3 rounded-lg shadow-lg transition-all hover:scale-105 text-center">
           Tutorial
         </a>
-        <p id="tutorial-hint" class="hidden text-blue-600 text-sm font-medium animate-pulse">
-          👈 Te recomendamos hacer el tutorial antes de jugar
+        <p id="tutorial-hint" class="hidden text-blue-600 text-md font-medium animate-pulse">
+          ☝️ Eres nuevo? Ve aqui entonces
         </p>
       </div>
     </div>
   </div>
 
   <!-- Game Screen -->
-  <div id="app" class="hidden min-h-screen flex flex-col items-center justify-center bg-white gap-6">
+  <div id="app" class="hidden min-h-screen flex flex-col items-center justify-center bg-white gap-6 relative">
+    <!-- Exit button (top right corner) -->
+    <button
+      id="exit-button"
+      class="fixed top-4 right-4 bg-gray-500 hover:bg-gray-600 text-white text-sm font-semibold px-4 py-2 rounded-lg shadow-md transition-all hover:scale-105 z-40"
+    >
+      ← Menú
+    </button>
+
     <!-- Score display (temporary) -->
     <div class="flex gap-8 text-lg font-semibold">
       <div class="text-green-600">Matches: <span id="score-hits">0</span></div>
