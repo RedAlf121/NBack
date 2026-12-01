@@ -8,7 +8,7 @@ import { updateScoreDisplay } from './ui/score-display.js'
 import { showResults, hideResults, initPlayAgain } from './ui/results-screen.js'
 import { hasSeenTutorial, markTutorialAsSeen, getNValue, saveNValue } from './utils/storage.js'
 
-// Game configuration (can be changed via config screen)
+// Game configuration (can be changed from main menu)
 let N = getNValue()
 const MATCH_PROBABILITY = 0.4
 const SEQUENCE_LENGTH = 30
@@ -192,16 +192,24 @@ initMatchButton(onMatchPress)
 initPlayAgain(returnToMenu)
 
 // Menu and Configuration Screen Logic
+function updateNTitle() {
+  const nTitle = document.getElementById('n-back-title')
+  if (nTitle) {
+    nTitle.textContent = `${N}-Back`
+  }
+}
+
 function showMainMenu() {
   const menu = document.getElementById('main-menu')
-  const configScreen = document.getElementById('config-screen')
   const app = document.getElementById('app')
   const resultsScreen = document.getElementById('results-screen')
   
   menu.classList.remove('hidden')
-  configScreen.classList.add('hidden')
   app.classList.add('hidden')
   resultsScreen.classList.add('hidden')
+  
+  // Update N display
+  updateNTitle()
   
   // Show tutorial suggestion if first time
   if (!hasSeenTutorial()) {
@@ -209,18 +217,6 @@ function showMainMenu() {
   } else {
     document.getElementById('tutorial-suggestion').classList.add('hidden')
   }
-}
-
-function showConfigScreen() {
-  const menu = document.getElementById('main-menu')
-  const configScreen = document.getElementById('config-screen')
-  const nValueInput = document.getElementById('n-value')
-  
-  menu.classList.add('hidden')
-  configScreen.classList.remove('hidden')
-  
-  // Load current N value
-  nValueInput.value = N
 }
 
 function returnToMenu() {
@@ -231,41 +227,27 @@ function returnToMenu() {
 
 function initMenuListeners() {
   const startButton = document.getElementById('start-button')
-  const configButton = document.getElementById('config-button')
-  const saveConfigButton = document.getElementById('save-config')
   const decrementNButton = document.getElementById('decrement-n')
   const incrementNButton = document.getElementById('increment-n')
-  const nValueInput = document.getElementById('n-value')
   
   startButton.addEventListener('click', () => {
     markTutorialAsSeen() // Mark as seen when starting game
     startGame()
   })
   
-  configButton.addEventListener('click', () => {
-    showConfigScreen()
-  })
-  
-  saveConfigButton.addEventListener('click', () => {
-    const newN = parseInt(nValueInput.value, 10)
-    if (newN >= 1 && newN <= 9) {
-      N = newN
-      saveNValue(N)
-      showMainMenu()
-    }
-  })
-  
   decrementNButton.addEventListener('click', () => {
-    const current = parseInt(nValueInput.value, 10)
-    if (current > 1) {
-      nValueInput.value = current - 1
+    if (N > 1) {
+      N--
+      saveNValue(N)
+      updateNTitle()
     }
   })
   
   incrementNButton.addEventListener('click', () => {
-    const current = parseInt(nValueInput.value, 10)
-    if (current < 9) {
-      nValueInput.value = current + 1
+    if (N < 9) {
+      N++
+      saveNValue(N)
+      updateNTitle()
     }
   })
 }
@@ -274,12 +256,10 @@ function initMenuListeners() {
 const originalStartGame = startGame
 function startGameWithTransition() {
   const menu = document.getElementById('main-menu')
-  const configScreen = document.getElementById('config-screen')
   const app = document.getElementById('app')
   const resultsScreen = document.getElementById('results-screen')
   
   menu.classList.add('hidden')
-  configScreen.classList.add('hidden')
   app.classList.remove('hidden')
   resultsScreen.classList.add('hidden')
   
