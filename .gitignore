@@ -1,1 +1,5 @@
-node_modules/\ndist/\n.vite/\n*.local\n.DS_Store
+node_modules/
+dist/
+.vite/
+*.local
+.DS_Store
