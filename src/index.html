@@ -91,18 +91,18 @@
   </div>
 
   <!-- Game Screen -->
-  <div id="app" class="hidden min-h-screen flex flex-col items-center justify-center bg-gray-100 gap-6">
+  <div id="app" class="hidden min-h-screen flex flex-col items-center justify-center bg-gradient-to-br from-blue-500 to-purple-600 gap-6">
     <!-- Score display (temporary) -->
     <div class="flex gap-8 text-lg font-semibold">
-      <div class="text-green-600">Matches: <span id="score-hits">0</span></div>
-      <div class="text-red-600">Fallos: <span id="score-misses">0</span></div>
+      <div class="text-green-200">Matches: <span id="score-hits">0</span></div>
+      <div class="text-red-200">Fallos: <span id="score-misses">0</span></div>
     </div>
 
     <!-- Stimulus display -->
     <div id="stimulus-display" class="w-48 h-48 rounded-lg shadow-lg transition-colors duration-300"></div>
 
     <!-- Progress bar (drains from full to empty, anchored to the left) -->
-    <div id="progress-container" class="w-48 h-2 bg-gray-300 rounded-full overflow-hidden flex justify-start">
+    <div id="progress-container" class="w-48 h-2 bg-white/20 rounded-full overflow-hidden flex justify-start">
       <div id="progress-bar" class="h-full bg-blue-500" style="width: 100%"></div>
     </div>
 
@@ -128,7 +128,7 @@
   <!-- End-of-game results dashboard -->
   <div
     id="results-screen"
-    class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4"
+    class="hidden fixed inset-0 z-50 bg-white/20 backdrop-blur-sm flex items-center justify-center p-4"
   >
     <div class="w-full max-w-md bg-white rounded-2xl shadow-2xl p-6 sm:p-8">
       <h2 class="text-2xl font-bold text-center text-gray-800 mb-6">Resultados</h2>
