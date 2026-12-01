@@ -5,11 +5,16 @@
 
 const BUTTON_ID = 'match-button'
 
+// Prevent multiple event listener registrations
+let isInitialized = false
+
 /**
  * Initializes the match button with a callback.
  * @param {Function} onMatch - Called when the player presses match
  */
 export function initMatchButton(onMatch) {
+  if (isInitialized) return
+
   const button = document.getElementById(BUTTON_ID)
   if (!button) return
 
@@ -27,6 +32,8 @@ export function initMatchButton(onMatch) {
       onMatch()
     }
   })
+
+  isInitialized = true
 }
 
 /**

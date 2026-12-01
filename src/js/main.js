@@ -23,11 +23,6 @@ const COLORS = [
 // Generate the sequence
 const sequence = generateSequence(SEQUENCE_LENGTH, N, MATCH_PROBABILITY, COLORS)
 
-// Debug: log the full sequence
-console.log('NBack sequence:', sequence)
-console.log('Total stimuli:', sequence.length)
-console.log('N =', N, '| Match probability =', MATCH_PROBABILITY)
-
 // Initialize game engine and response tracker
 const engine = new GameEngine(sequence, N)
 const tracker = new ResponseTracker()
@@ -44,19 +39,18 @@ updateScoreDisplay(0, 0)
 function advanceToNext() {
   const currentState = engine.getState()
 
-  // Check if previous stimulus was a miss (match real but no response)
+  // Check if current stimulus was a match the player did not mark
   if (currentState.currentIndex > 0 && !markedCurrent) {
-    const prevIndex = currentState.currentIndex - 1
-    const wasMatch = sequence[prevIndex] === sequence[prevIndex - N] && prevIndex >= N
-    tracker.advanceWithoutResponse(prevIndex, wasMatch)
+    const currentIndex = currentState.currentIndex
+    const wasMatch = currentIndex >= N && sequence[currentIndex] === sequence[currentIndex - N]
+    tracker.advanceWithoutResponse(currentIndex, wasMatch)
     const stats = tracker.getStats()
-    updateScoreDisplay(stats.hits + stats.falseAlarms, stats.misses)
+    updateScoreDisplay(stats.hits, stats.misses + stats.falseAlarms)
   }
 
   // Check if game is finished
   if (currentState.currentIndex >= sequence.length - 1) {
-    console.log('Game finished')
-    console.log('Final stats:', tracker.getStats())
+    if (timerId) clearTimeout(timerId)
     return
   }
 
@@ -65,12 +59,6 @@ function advanceToNext() {
   const newState = engine.getState()
   showStimulus(newState.currentStimulus)
   markedCurrent = false
-
-  console.log(
-    `Stimulus ${newState.currentIndex + 1}/${sequence.length}:`,
-    newState.currentStimulus,
-    newState.isMatch ? '(MATCH)' : ''
-  )
 
   // Schedule next advance
   timerId = setTimeout(advanceToNext, STIMULUS_INTERVAL_MS)
@@ -86,12 +74,7 @@ function onMatchPress() {
   // Record response
   tracker.recordResponse(state.currentIndex, state.isMatch)
   const stats = tracker.getStats()
-  updateScoreDisplay(stats.hits + stats.falseAlarms, stats.misses)
-
-  console.log(
-    `Player marked at stimulus ${state.currentIndex + 1}:`,
-    state.isMatch ? 'HIT' : 'FALSE ALARM'
-  )
+  updateScoreDisplay(stats.hits, stats.misses + stats.falseAlarms)
 
   // Cancel current timer and schedule advance after pause
   if (timerId) clearTimeout(timerId)
@@ -101,7 +84,10 @@ function onMatchPress() {
 // Initialize match button
 initMatchButton(onMatchPress)
 
-// Start the game timer
-timerId = setTimeout(advanceToNext, STIMULUS_INTERVAL_MS)
+// Guard against a second module evaluation (HMR) starting an extra timer
+if (!window.nbackInitialized) {
+  window.nbackInitialized = true
+  timerId = setTimeout(advanceToNext, STIMULUS_INTERVAL_MS)
+}
 
 export { sequence, engine, tracker }

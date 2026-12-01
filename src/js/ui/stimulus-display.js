@@ -11,7 +11,16 @@ const DISPLAY_ID = 'stimulus-display'
 export function showStimulus(color) {
   const el = document.getElementById(DISPLAY_ID)
   if (!el) return
-  el.style.backgroundColor = color
+
+  // Fade out, then fade in with new color
+  el.classList.add('stimulus-transitioning')
+  el.style.opacity = '0'
+
+  setTimeout(() => {
+    el.style.backgroundColor = color
+    el.style.opacity = '1'
+    el.classList.remove('stimulus-transitioning')
+  }, 150)
 }
 
 /**
@@ -20,5 +29,9 @@ export function showStimulus(color) {
 export function clearStimulus() {
   const el = document.getElementById(DISPLAY_ID)
   if (!el) return
-  el.style.backgroundColor = 'transparent'
+  el.style.opacity = '0'
+  setTimeout(() => {
+    el.style.backgroundColor = 'transparent'
+    el.style.opacity = '1'
+  }, 150)
 }
