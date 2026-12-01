@@ -54,21 +54,52 @@ const interval1 = setInterval(() => {
   }
 }, 2000)
 
-// Step 2: Show comparison at index 2
+// Step 2: Show sequence advancing one by one with arrow on matches
 function setupStep2() {
   const sequence2 = new TutorialSequence(
     document.getElementById('sequence-display-2'),
     COLORS,
     N
   )
-  sequence2.moveTo(2) // Position at index 2 to show the first match
-  sequence2.setArrowVisible(true) // Show arrow pointing to N-back
+  sequence2.moveTo(0)
   
-  // Auto-advance to step 3 after 3.5 seconds
-  setTimeout(() => {
-    steps.next()
-    setupStep3()
-  }, 3500)
+  let step2Interval = null
+  const INTERVAL_MS = 1500 // Faster advance
+  const MATCH_PAUSE_MS = 2000 // Extra pause to show the arrow
+  
+  function advanceStep2() {
+    const previousIndex = sequence2.currentIndex
+    sequence2.advance()
+    const currentIndex = sequence2.currentIndex
+    
+    // Show arrow if this is a match
+    if (sequence2.isMatch()) {
+      sequence2.setArrowVisible(true)
+    } else {
+      sequence2.setArrowVisible(false)
+    }
+    
+    // If we've reached the end, advance to step 3
+    if (currentIndex >= COLORS.length - 1 && previousIndex < COLORS.length - 1) {
+      clearInterval(step2Interval)
+      
+      setTimeout(() => {
+        steps.next()
+        setupStep3()
+      }, 1500)
+      return
+    }
+    
+    // If this is a match, pause a bit longer to show the arrow
+    if (sequence2.isMatch()) {
+      clearInterval(step2Interval)
+      setTimeout(() => {
+        step2Interval = setInterval(advanceStep2, INTERVAL_MS)
+      }, MATCH_PAUSE_MS)
+    }
+  }
+  
+  step2Interval = setInterval(advanceStep2, INTERVAL_MS)
 }
 
 // Step 3: Interactive match detection
@@ -93,19 +124,20 @@ function setupStep3() {
   completionMessageEl.className = 'completion-message'
   
   currentMatchIndex = 0
+  const countedMatches = new Set() // Track which matches have been counted
   
   // Function to handle match press
   const onMatchPress = () => {
     const currentIndex = sequence3.currentIndex
     
-    // Check if this is the next expected match
-    if (currentMatchIndex < MATCH_POSITIONS.length && 
-        currentIndex === MATCH_POSITIONS[currentMatchIndex]) {
+    // Check if current position is a match (current color equals color N positions back)
+    if (sequence3.isMatch() && !countedMatches.has(currentIndex)) {
       // Correct match! Highlight both cells without arrow
       sequence3.setHighlightBoth(true)
       feedbackEl.textContent = '✓ ¡Correcto!'
       feedbackEl.className = 'feedback feedback-success'
       
+      countedMatches.add(currentIndex)
       currentMatchIndex++
       matchCountEl.textContent = currentMatchIndex.toString()
       
