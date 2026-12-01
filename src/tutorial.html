@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tutorial - NBack</title>
+  <link rel="stylesheet" href="/styles/tutorial.css" />
+</head>
+<body>
+  <div id="tutorial-container">
+    <!-- Paso 1: Memoriza la secuencia -->
+    <div id="step-1" class="tutorial-step">
+      <h2>Memoriza esta secuencia de colores</h2>
+      <div id="sequence-display-1"></div>
+      <button id="next-1">Siguiente</button>
+    </div>
+    
+    <!-- Paso 2: Compara con N-2 -->
+    <div id="step-2" class="tutorial-step hidden">
+      <h2>Compara el color actual con el de 2 posiciones atrás</h2>
+      <div id="sequence-display-2"></div>
+      <button id="next-2">Siguiente</button>
+    </div>
+    
+    <!-- Paso 3: Interacción -->
+    <div id="step-3" class="tutorial-step hidden">
+      <h2>Presiona MATCH cuando el color sea igual</h2>
+      <div id="sequence-display-3"></div>
+      <button id="match-button-3">Match</button>
+      <div id="feedback-3"></div>
+    </div>
+    
+    <!-- Paso 4: ¡Listo! -->
+    <div id="step-4" class="tutorial-step hidden">
+      <h2>¡Estás listo para jugar!</h2>
+      <a href="/" id="play-button">Jugar</a>
+    </div>
+  </div>
+  <script type="module" src="/js/tutorial-main.js"></script>
+</body>
+</html>
