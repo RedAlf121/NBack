@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NBack Game</title>
+  <script>
+    // Apply the saved or system theme before the page paints to avoid a flash.
+    (function () {
+      try {
+        var stored = localStorage.getItem('nback_theme')
+        var isDark =
+          stored === 'dark' || stored === 'light'
+            ? stored === 'dark'
+            : window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+        var theme = isDark ? 'dark' : 'light'
+        var root = document.documentElement
+        if (isDark) root.classList.add('dark')
+        root.setAttribute('data-theme', theme)
+        root.style.colorScheme = theme
+      } catch (error) {
+        document.documentElement.setAttribute('data-theme', 'light')
+      }
+    })()
+  </script>
+  <style>
+    .match-flash {
+      background-color: #22c55e !important;
+      transform: scale(1.05);
+    }
+    .match-button-transition {
+      transition: background-color 150ms ease, transform 150ms ease;
+    }
+    #progress-bar {
+      transition: width 100ms linear;
+    }
+    .stimulus-transitioning {
+      transition: opacity 150ms ease;
+    }
+    @keyframes tutorial-bounce {
+      0%, 100% {
+        transform: translateY(0);
+      }
+      50% {
+        transform: translateY(-4px);
+      }
+    }
+    @keyframes tutorial-hint-fade {
+      0%, 100% {
+        opacity: 1;
+      }
+      50% {
+        opacity: 0;
+      }
+    }
+    .tutorial-highlight {
+      animation: tutorial-bounce 1s ease-in-out infinite;
+    }
+    .tutorial-hint-animate {
+      animation: tutorial-hint-fade 1.4s ease-in-out infinite;
+    }
+  </style>
+  <script type="module" crossorigin src="/assets/index-EW8HKMIR.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-D8Rz_opY.css">
+</head>
+<body>
+  <!-- Theme toggle (visible on every screen) -->
+  <button
+    data-theme-toggle
+    type="button"
+    aria-label="Cambiar a modo oscuro"
+    title="Modo oscuro"
+    class="fixed top-4 left-4 z-[60] w-11 h-11 rounded-full bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 text-xl shadow-md transition-all hover:scale-105 flex items-center justify-center"
+  >
+    🌙
+  </button>
+
+  <!-- Main Menu -->
+  <div id="main-menu" class="min-h-screen flex flex-col items-center justify-center bg-white dark:bg-gray-900">
+    <div class="text-center mb-12">
+      <div class="flex items-center justify-center gap-2 mb-4">
+        <div class="flex flex-col items-center">
+          <button id="increment-n" class="text-green-600 hover:text-green-700 dark:text-green-400 dark:hover:text-green-300 text-3xl font-bold transition-all hover:scale-110 mb-1">
+            ▲
+          </button>
+          <span id="n-back-title" class="text-6xl font-bold text-gray-800 dark:text-gray-100">2</span>
+          <button id="decrement-n" class="text-red-600 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300 text-3xl font-bold transition-all hover:scale-110 mt-1">
+            ▼
+          </button>
+        </div>
+        <span class="text-6xl font-bold text-gray-800 dark:text-gray-100">-Back</span>
+      </div>
+      <p class="text-xl text-gray-600 dark:text-gray-300">Entrena tu memoria de trabajo</p>
+    </div>
+
+    <!-- Tutorial hint (shown only on first visit) -->
+
+    <div class="flex flex-col gap-4">
+      <button id="start-button" class="bg-green-500 hover:bg-green-600 text-white font-bold text-2xl px-12 py-4 rounded-lg shadow-lg transition-all hover:scale-105">
+        Iniciar Juego
+      </button>
+      <div class="flex flex-col items-center gap-2">
+        <a href="/tutorial.html" id="tutorial-button" class="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xl px-12 py-3 rounded-lg shadow-lg transition-all hover:scale-105 text-center">
+          Tutorial
+        </a>
+        <p id="tutorial-hint" class="hidden text-blue-600 dark:text-blue-400 text-md font-medium animate-pulse">
+          ☝️ Eres nuevo? Ve aqui entonces
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Game Screen -->
+  <div id="app" class="hidden min-h-screen flex flex-col items-center justify-center bg-white dark:bg-gray-900 gap-6 relative">
+    <!-- Exit button (top right corner) -->
+    <button
+      id="exit-button"
+      class="fixed top-4 right-4 bg-gray-500 hover:bg-gray-600 dark:bg-gray-700 dark:hover:bg-gray-600 text-white text-sm font-semibold px-4 py-2 rounded-lg shadow-md transition-all hover:scale-105 z-40"
+    >
+      ← Menú
+    </button>
+
+    <!-- Score display (temporary) -->
+    <div class="flex gap-8 text-lg font-semibold">
+      <div class="text-green-600 dark:text-green-400">Matches: <span id="score-hits">0</span></div>
+      <div class="text-red-600 dark:text-red-400">Fallos: <span id="score-misses">0</span></div>
+    </div>
+
+    <!-- Stimulus display -->
+    <div id="stimulus-display" class="w-48 h-48 rounded-lg shadow-lg transition-colors duration-300"></div>
+
+    <!-- Progress bar (drains from full to empty, anchored to the left) -->
+    <div id="progress-container" class="w-48 h-2 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden flex justify-start">
+      <div id="progress-bar" class="h-full bg-blue-500" style="width: 100%"></div>
+    </div>
+
+    <!-- Action area: the match button is replaced by the result feedback -->
+    <div class="relative w-48 h-12">
+      <button
+        id="match-button"
+        class="match-button-transition absolute inset-0 w-full bg-blue-600 text-white font-bold rounded-lg shadow-md hover:bg-blue-700 active:scale-95"
+      >
+        Match (Espacio)
+      </button>
+
+      <!-- Plain text result, deliberately styled unlike the button -->
+      <div
+        id="feedback-badge"
+        class="invisible absolute inset-0 flex items-center justify-center text-xl font-bold select-none"
+      >
+        <span id="feedback-text"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- End-of-game results dashboard -->
+  <div
+    id="results-screen"
+    class="hidden fixed inset-0 z-50 bg-black/50 dark:bg-black/70 flex items-center justify-center p-4"
+  >
+    <div class="w-full max-w-md bg-white dark:bg-gray-800 rounded-2xl shadow-2xl p-6 sm:p-8">
+      <h2 class="text-2xl font-bold text-center text-gray-800 dark:text-gray-100 mb-6">Resultados</h2>
+
+      <!-- Accuracy rings: the percentage is shown below each ring -->
+      <div class="flex justify-center gap-6 sm:gap-10 mb-6">
+        <div class="flex flex-col items-center">
+          <div id="ring-global" class="w-28 h-28"></div>
+          <div class="mt-1 text-sm font-medium text-blue-700 dark:text-blue-300">Precisión global</div>
+          <div id="results-global" class="text-xl font-bold text-blue-600 dark:text-blue-400">0%</div>
+        </div>
+
+        <div class="flex flex-col items-center">
+          <div id="ring-detection" class="w-28 h-28"></div>
+          <div class="mt-1 text-sm font-medium text-purple-700 dark:text-purple-300">Precisión de detección</div>
+          <div id="results-detection" class="text-xl font-bold text-purple-600 dark:text-purple-400">0%</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-4">
+        <div class="rounded-xl bg-green-50 dark:bg-green-900/30 p-4 text-center">
+          <div class="text-sm font-medium text-green-700 dark:text-green-300">Aciertos</div>
+          <div id="results-hits" class="text-3xl font-bold text-green-600 dark:text-green-400">0</div>
+        </div>
+
+        <div class="rounded-xl bg-red-50 dark:bg-red-900/30 p-4 text-center">
+          <div class="text-sm font-medium text-red-700 dark:text-red-300">Fallos</div>
+          <div id="results-misses" class="text-3xl font-bold text-red-600 dark:text-red-400">0</div>
+        </div>
+      </div>
+
+      <div class="mt-4 text-center text-sm text-gray-500 dark:text-gray-400">
+        Secuencia:
+        <span id="results-sequence-length" class="font-semibold text-gray-700 dark:text-gray-200">0</span>
+        estímulos
+      </div>
+
+      <button
+        id="play-again-button"
+        class="mt-6 w-full bg-blue-600 text-white font-bold rounded-lg shadow-md py-3 hover:bg-blue-700 active:scale-95 transition"
+      >
+        Jugar de nuevo
+      </button>
+    </div>
+  </div>
+
+</body>
+</html>
