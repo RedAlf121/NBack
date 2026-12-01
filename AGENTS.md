@@ -31,14 +31,33 @@ Branches: `main`, `develop`, `feat/<name>`.
 
 ## TDD discipline
 
-Work one user story at a time. Stories live in `spec/` as individual markdown files.
+Work one user story at a time. Stories live in `spec/` as individual directories.
 
-1. Read the story from `spec/`.
-2. Write tests first — they must fail.
-3. Implement the feature.
-4. All tests pass → commit step 1 (tests) and step 2 (implementation) separately.
+### Spec structure
+
+Each user story has its own directory with two files:
+
+```
+spec/
+└── us-XX-short-name/
+    ├── story.md           ← user story + acceptance criteria
+    └── specifications.md  ← technical analysis, edge cases, test preparation
+```
+
+- `story.md` contains the user story written from the **user's perspective** (not developer)
+- `specifications.md` contains technical details, edge cases, and test preparation (filled before implementation)
+
+### Workflow per user story
+
+1. **Read** the story from `spec/us-XX-name/story.md`
+2. **Analyze** and fill `specifications.md` with technical details, edge cases, and test plan
+3. **Write tests first** — they must fail
+4. **Implement** the feature
+5. **All tests pass** → commit step 1 (tests) and step 2 (implementation) separately
+6. **Update** `specifications.md` status to ✅ Implementada
 
 Do **not** write implementation alongside tests. The two concerns are committed separately.
+Do **not** start a new story until the current one is complete and committed.
 
 ## Architecture
 
