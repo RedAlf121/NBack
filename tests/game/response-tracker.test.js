@@ -66,4 +66,58 @@ describe('ResponseTracker', () => {
     expect(stats.falseAlarms).toBe(2)
     expect(stats.hits).toBe(0)
   })
+
+  describe('getAccuracy', () => {
+    it('returns zero for both accuracies on an empty tracker', () => {
+      const tracker = new ResponseTracker()
+      expect(tracker.getAccuracy()).toEqual({ global: 0, detection: 0 })
+    })
+
+    it('computes global and detection accuracy from all outcomes', () => {
+      const tracker = new ResponseTracker()
+      tracker.recordResponse(2, true) // hit
+      tracker.recordResponse(3, true) // hit
+      tracker.recordResponse(4, false) // false alarm
+      tracker.advanceWithoutResponse(5, true) // miss
+      tracker.advanceWithoutResponse(6, false) // correct rejection
+      tracker.advanceWithoutResponse(7, false) // correct rejection
+
+      const accuracy = tracker.getAccuracy()
+      // global = (hits + correctRejections) / total = (2 + 2) / 6
+      expect(accuracy.global).toBeCloseTo(4 / 6)
+      // detection = hits / (hits + misses) = 2 / 3
+      expect(accuracy.detection).toBeCloseTo(2 / 3)
+    })
+
+    it('returns detection 0 when there were no real matches faced', () => {
+      const tracker = new ResponseTracker()
+      tracker.recordResponse(3, false) // false alarm
+      tracker.advanceWithoutResponse(4, false) // correct rejection
+
+      const accuracy = tracker.getAccuracy()
+      expect(accuracy.detection).toBe(0)
+      // global = (0 + 1) / 2
+      expect(accuracy.global).toBeCloseTo(0.5)
+    })
+
+    it('returns perfect accuracies when every response was correct', () => {
+      const tracker = new ResponseTracker()
+      tracker.recordResponse(2, true) // hit
+      tracker.advanceWithoutResponse(3, false) // correct rejection
+
+      const accuracy = tracker.getAccuracy()
+      expect(accuracy.global).toBe(1)
+      expect(accuracy.detection).toBe(1)
+    })
+
+    it('returns detection 0 when every real match was missed', () => {
+      const tracker = new ResponseTracker()
+      tracker.advanceWithoutResponse(2, true) // miss
+      tracker.advanceWithoutResponse(3, true) // miss
+
+      const accuracy = tracker.getAccuracy()
+      expect(accuracy.detection).toBe(0)
+      expect(accuracy.global).toBe(0)
+    })
+  })
 })

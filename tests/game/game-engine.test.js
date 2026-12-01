@@ -65,4 +65,31 @@ describe('GameEngine', () => {
     const engine = new GameEngine(seq, 2)
     expect(engine.n).toBe(2)
   })
+
+  describe('isFinished', () => {
+    it('returns false while there are stimuli left', () => {
+      const seq = makeSequence() // length 6
+      const engine = new GameEngine(seq, 2)
+      expect(engine.isFinished()).toBe(false)
+
+      engine.advance()
+      engine.advance()
+      engine.advance()
+      engine.advance() // index 4, last is 5
+      expect(engine.isFinished()).toBe(false)
+    })
+
+    it('returns true when on the last stimulus', () => {
+      const seq = makeSequence() // length 6
+      const engine = new GameEngine(seq, 2)
+      for (let i = 0; i < seq.length - 1; i++) engine.advance() // index 5
+      expect(engine.getState().currentIndex).toBe(5)
+      expect(engine.isFinished()).toBe(true)
+    })
+
+    it('returns true for a single-stimulus sequence', () => {
+      const engine = new GameEngine([COLORS[0]], 2)
+      expect(engine.isFinished()).toBe(true)
+    })
+  })
 })
