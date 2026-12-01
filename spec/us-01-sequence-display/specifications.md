@@ -1,6 +1,6 @@
 # Especificaciones técnicas — US-01
 
-## Estado: 🔄 En análisis
+## Estado: ✅ Implementada
 
 ## Configuración del juego (v1)
 
