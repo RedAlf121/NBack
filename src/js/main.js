@@ -127,7 +127,7 @@ function finishGame() {
 
   const stats = tracker.getStats()
   const accuracy = tracker.getAccuracy()
-  showResults(stats, accuracy)
+  showResults(stats, accuracy, sequence.length)
 }
 
 // Function to advance to next stimulus

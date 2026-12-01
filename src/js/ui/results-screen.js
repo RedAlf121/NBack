@@ -1,39 +1,57 @@
 /**
  * Results screen module.
- * Shows the end-of-game dashboard with hits, misses and accuracies.
+ * Shows the end-of-game dashboard: accuracy rings, hits, misses and
+ * the sequence length.
  */
+
+import { summarizeResults } from '../game/results-summary.js'
+import { renderProgressRing } from './results-rings.js'
 
 const SCREEN_ID = 'results-screen'
 const HITS_ID = 'results-hits'
 const MISSES_ID = 'results-misses'
 const GLOBAL_ID = 'results-global'
 const DETECTION_ID = 'results-detection'
+const GLOBAL_RING_ID = 'ring-global'
+const DETECTION_RING_ID = 'ring-detection'
+const SEQUENCE_LENGTH_ID = 'results-sequence-length'
 const PLAY_AGAIN_ID = 'play-again-button'
 
-let isInitialized = false
-
-/**
- * Formats a 0..1 fraction as a whole percentage.
- * @param {number} fraction
- * @returns {string}
- */
-function formatPercent(fraction) {
-  return Math.round(fraction * 100) + '%'
+const RING_COLORS = {
+  global: '#2563EB', // blue-600
+  detection: '#9333EA', // purple-600
 }
+
+let isInitialized = false
 
 /**
  * Shows the results dashboard with the final stats.
  * @param {{ hits: number, misses: number }} stats
  * @param {{ global: number, detection: number }} accuracy
+ * @param {number} sequenceLength
  */
-export function showResults(stats, accuracy) {
+export function showResults(stats, accuracy, sequenceLength) {
   const screen = document.getElementById(SCREEN_ID)
   if (!screen) return
 
-  setText(HITS_ID, stats.hits)
-  setText(MISSES_ID, stats.misses)
-  setText(GLOBAL_ID, formatPercent(accuracy.global))
-  setText(DETECTION_ID, formatPercent(accuracy.detection))
+  const summary = summarizeResults(stats, accuracy, sequenceLength)
+
+  setText(HITS_ID, summary.hits)
+  setText(MISSES_ID, summary.misses)
+  setText(SEQUENCE_LENGTH_ID, summary.sequenceLength)
+  setText(GLOBAL_ID, summary.global.percent + '%')
+  setText(DETECTION_ID, summary.detection.percent + '%')
+
+  renderProgressRing(
+    document.getElementById(GLOBAL_RING_ID),
+    summary.global.fraction,
+    RING_COLORS.global,
+  )
+  renderProgressRing(
+    document.getElementById(DETECTION_RING_ID),
+    summary.detection.fraction,
+    RING_COLORS.detection,
+  )
 
   screen.classList.remove('hidden')
   screen.classList.remove('results-enter')
