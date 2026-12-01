@@ -186,6 +186,31 @@ button:active {
   box-shadow: 0 6px 12px rgba(37, 99, 235, 0.4);
 }
 
+/* Theme toggle */
+.theme-toggle {
+  position: fixed;
+  top: 1rem;
+  left: 1rem;
+  z-index: 50;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border-radius: 9999px;
+  background: var(--tutorial-muted-strong);
+  color: var(--tutorial-text);
+  font-size: 1.25rem;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.theme-toggle:hover {
+  background: var(--tutorial-muted);
+  transform: scale(1.05);
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+}
+
 /* Exit link */
 .tutorial-exit {
   position: fixed;

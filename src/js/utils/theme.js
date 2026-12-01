@@ -1,11 +1,14 @@
 /**
  * Theme module.
- * Follows the operating system's light/dark preference automatically.
+ * Resolves the light/dark theme from the player's saved choice or, when
+ * there is no saved choice, from the operating system preference.
  *
  * The theme is represented by a `data-theme` attribute and the `dark`
  * class on the root element, so both custom CSS and Tailwind can react
  * to it.
  */
+
+import { getStoredTheme } from './storage.js'
 
 export const THEME_LIGHT = 'light'
 export const THEME_DARK = 'dark'
@@ -31,6 +34,27 @@ export function resolveSystemTheme(prefersDark) {
 }
 
 /**
+ * Resolve the theme to use at startup.
+ * A saved choice always wins over the system preference.
+ * @param {string|null} storedTheme
+ * @param {boolean} systemPrefersDark
+ * @returns {'light'|'dark'}
+ */
+export function resolveInitialTheme(storedTheme, systemPrefersDark) {
+  if (isValidTheme(storedTheme)) return storedTheme
+  return resolveSystemTheme(systemPrefersDark)
+}
+
+/**
+ * Return the opposite theme.
+ * @param {'light'|'dark'} currentTheme
+ * @returns {'light'|'dark'}
+ */
+export function nextTheme(currentTheme) {
+  return currentTheme === THEME_DARK ? THEME_LIGHT : THEME_DARK
+}
+
+/**
  * Read the theme preferred by the operating system.
  * @returns {'light'|'dark'}
  */
@@ -40,6 +64,17 @@ export function getSystemTheme() {
   }
 
   return resolveSystemTheme(window.matchMedia(DARK_QUERY).matches)
+}
+
+/**
+ * Read the theme currently applied to the document.
+ * @returns {'light'|'dark'}
+ */
+export function getCurrentTheme() {
+  const root = document.documentElement
+  const applied = root.getAttribute('data-theme')
+  if (isValidTheme(applied)) return applied
+  return root.classList.contains('dark') ? THEME_DARK : THEME_LIGHT
 }
 
 /**
@@ -59,19 +94,23 @@ export function applyTheme(theme, root = document.documentElement) {
 }
 
 /**
- * Apply the system theme on page load and keep it in sync when the
- * operating system preference changes.
+ * Apply the initial theme and keep following the system while the player
+ * has not chosen a theme manually.
  * @returns {'light'|'dark'} The applied theme.
  */
 export function initTheme() {
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
-    return applyTheme(THEME_LIGHT)
+    return applyTheme(resolveInitialTheme(getStoredTheme(), false))
   }
 
   const mediaQuery = window.matchMedia(DARK_QUERY)
-  const theme = applyTheme(resolveSystemTheme(mediaQuery.matches))
+  const theme = applyTheme(resolveInitialTheme(getStoredTheme(), mediaQuery.matches))
 
-  const onChange = (event) => applyTheme(resolveSystemTheme(event.matches))
+  const onChange = (event) => {
+    // A manual choice wins over later system changes.
+    if (getStoredTheme()) return
+    applyTheme(resolveSystemTheme(event.matches))
+  }
 
   if (typeof mediaQuery.addEventListener === 'function') {
     mediaQuery.addEventListener('change', onChange)

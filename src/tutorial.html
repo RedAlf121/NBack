@@ -5,11 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Tutorial - NBack</title>
   <script>
-    // Apply the system theme before the page paints to avoid a flash.
+    // Apply the saved or system theme before the page paints to avoid a flash.
     (function () {
       try {
+        var stored = localStorage.getItem('nback_theme')
         var isDark =
-          window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          stored === 'dark' || stored === 'light'
+            ? stored === 'dark'
+            : window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
         var theme = isDark ? 'dark' : 'light'
         var root = document.documentElement
         if (isDark) root.classList.add('dark')
@@ -23,6 +26,16 @@
   <link rel="stylesheet" href="/styles/tutorial.css" />
 </head>
 <body>
+  <button
+    class="theme-toggle"
+    data-theme-toggle
+    type="button"
+    aria-label="Cambiar a modo oscuro"
+    title="Modo oscuro"
+  >
+    🌙
+  </button>
+
   <a href="/" class="tutorial-exit" aria-label="Volver al menú principal">← Menú</a>
 
   <div id="tutorial-container">

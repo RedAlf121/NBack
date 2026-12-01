@@ -3,15 +3,16 @@
 ## Historia de usuario
 
 **Como** jugador  
-**Quiero** que el juego use automáticamente el modo claro u oscuro de mi sistema  
-**Para** jugar cómodamente sin tener que configurar nada manualmente
+**Quiero** que el juego use el modo claro u oscuro de mi sistema y poder cambiarlo cuando quiera  
+**Para** jugar cómodamente según la iluminación de mi entorno y mi preferencia visual
 
 ## Criterios de aceptación
 
-- El tema se toma de la preferencia del sistema operativo (`prefers-color-scheme`).
+- El tema inicial se toma de la preferencia del sistema operativo (`prefers-color-scheme`).
+- Existe un botón visible para alternar manualmente entre modo claro y oscuro.
+- La elección manual se guarda y se mantiene al recargar o navegar entre pantallas.
+- Mientras no haya una elección manual, la interfaz sigue los cambios del sistema en vivo.
 - El tema se aplica al menú principal, la partida, la pantalla de resultados y el tutorial.
-- Si el sistema cambia de claro a oscuro mientras la página está abierta, la interfaz se actualiza.
-- No se requiere ningún control manual ni preferencia guardada.
 - Los colores de los estímulos siguen siendo distinguibles en ambos temas.
 - El cambio de tema no interfiere con el gameplay.
 

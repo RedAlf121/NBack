@@ -7,8 +7,10 @@ import { TutorialSequence } from './ui/tutorial-sequence.js'
 import { TutorialSteps } from './ui/tutorial-steps.js'
 import { markTutorialAsSeen } from './utils/storage.js'
 import { initTheme } from './utils/theme.js'
+import { initThemeToggle } from './ui/theme-toggle.js'
 
 initTheme()
+initThemeToggle()
 
 const COLORS = [
   '#0077BB', '#EE7733', '#0077BB', '#CCBB44',
