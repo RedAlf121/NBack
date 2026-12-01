@@ -193,9 +193,9 @@ initPlayAgain(returnToMenu)
 
 // Menu and Configuration Screen Logic
 function updateNTitle() {
-  const nTitle = document.getElementById('n-back-title')
-  if (nTitle) {
-    nTitle.textContent = `${N}-Back`
+  const nSpan = document.getElementById('n-back-title')
+  if (nSpan) {
+    nSpan.textContent = N
   }
 }
 
