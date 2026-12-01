@@ -14,3 +14,29 @@
     transform: scale(1);
   }
 }
+
+/* Progress ring colours (CSS overrides the SVG stroke attribute) */
+
+.ring-track {
+  stroke: #e5e7eb;
+}
+
+.ring-value.ring-global {
+  stroke: #2563eb;
+}
+
+.ring-value.ring-detection {
+  stroke: #9333ea;
+}
+
+[data-theme='dark'] .ring-track {
+  stroke: #374151;
+}
+
+[data-theme='dark'] .ring-value.ring-global {
+  stroke: #60a5fa;
+}
+
+[data-theme='dark'] .ring-value.ring-detection {
+  stroke: #c084fc;
+}

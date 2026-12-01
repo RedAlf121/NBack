@@ -8,8 +8,8 @@ const BADGE_ID = 'feedback-badge'
 const TEXT_ID = 'feedback-text'
 
 const OUTCOMES = {
-  hit: { label: '✓ Correct', colorClass: 'text-green-600' },
-  falseAlarm: { label: '✗ Fail', colorClass: 'text-red-600' },
+  hit: { label: '✓ Correct', colorClasses: ['text-green-600', 'dark:text-green-400'] },
+  falseAlarm: { label: '✗ Fail', colorClasses: ['text-red-600', 'dark:text-red-400'] },
 }
 
 /**
@@ -24,8 +24,14 @@ export function showFeedback(outcome) {
   const config = OUTCOMES[outcome]
   if (!config) return
 
-  badge.classList.remove('invisible', 'text-green-600', 'text-red-600')
-  badge.classList.add(config.colorClass)
+  badge.classList.remove(
+    'invisible',
+    'text-green-600',
+    'dark:text-green-400',
+    'text-red-600',
+    'dark:text-red-400',
+  )
+  badge.classList.add(...config.colorClasses)
   text.textContent = config.label
 }
 

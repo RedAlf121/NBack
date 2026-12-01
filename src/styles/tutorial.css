@@ -1,5 +1,23 @@
 /* Tutorial-specific styles */
 
+:root {
+  --tutorial-page-bg: #ffffff;
+  --tutorial-surface: #ffffff;
+  --tutorial-text: #1f2937;
+  --tutorial-muted: #f9fafb;
+  --tutorial-muted-strong: #f3f4f6;
+  --tutorial-shadow: rgba(0, 0, 0, 0.3);
+}
+
+[data-theme='dark'] {
+  --tutorial-page-bg: #111827;
+  --tutorial-surface: #1f2937;
+  --tutorial-text: #f3f4f6;
+  --tutorial-muted: #374151;
+  --tutorial-muted-strong: #374151;
+  --tutorial-shadow: rgba(0, 0, 0, 0.6);
+}
+
 * {
   margin: 0;
   padding: 0;
@@ -11,21 +29,26 @@ body {
     system-ui,
     -apple-system,
     sans-serif;
-  background: white;
+  background: var(--tutorial-page-bg);
+  color: var(--tutorial-text);
   min-height: 100vh;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 2rem;
+  transition:
+    background-color 200ms ease,
+    color 200ms ease;
 }
 
 #tutorial-container {
   width: 100%;
   max-width: 900px;
-  background: white;
+  background: var(--tutorial-surface);
   border-radius: 1.5rem;
   padding: 3rem 2rem;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 20px 60px var(--tutorial-shadow);
+  transition: background-color 200ms ease;
 }
 
 .tutorial-step {
@@ -38,7 +61,7 @@ body {
 
 .tutorial-step h2 {
   font-size: 1.75rem;
-  color: #1f2937;
+  color: var(--tutorial-text);
   text-align: center;
   margin: 0;
   line-height: 1.3;
@@ -53,7 +76,7 @@ body {
   display: flex;
   gap: 0.75rem;
   padding: 1.5rem;
-  background: #f9fafb;
+  background: var(--tutorial-muted);
   border-radius: 1rem;
   flex-wrap: wrap;
   justify-content: center;
@@ -163,12 +186,37 @@ button:active {
   box-shadow: 0 6px 12px rgba(37, 99, 235, 0.4);
 }
 
+/* Theme toggle */
+.theme-toggle {
+  position: fixed;
+  top: 1rem;
+  left: 1rem;
+  z-index: 50;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border-radius: 9999px;
+  background: var(--tutorial-muted-strong);
+  color: var(--tutorial-text);
+  font-size: 1.25rem;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.theme-toggle:hover {
+  background: var(--tutorial-muted);
+  transform: scale(1.05);
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+}
+
 /* Feedback */
 #match-counter {
   font-size: 1.25rem;
   font-weight: 600;
-  color: #1f2937;
-  background: #f3f4f6;
+  color: var(--tutorial-text);
+  background: var(--tutorial-muted-strong);
   padding: 0.5rem 1.5rem;
   border-radius: 0.5rem;
   margin: 0.5rem 0;
@@ -193,6 +241,12 @@ button:active {
   background: #fee2e2;
   color: #991b1b;
   border: 2px solid #fca5a5;
+}
+
+[data-theme='dark'] .completion-message.error {
+  background: #7f1d1d;
+  color: #fecaca;
+  border-color: #b91c1c;
 }
 
 #feedback-3 {

@@ -46,11 +46,13 @@ export function showResults(stats, accuracy, sequenceLength) {
     document.getElementById(GLOBAL_RING_ID),
     summary.global.fraction,
     RING_COLORS.global,
+    'ring-global',
   )
   renderProgressRing(
     document.getElementById(DETECTION_RING_ID),
     summary.detection.fraction,
     RING_COLORS.detection,
+    'ring-detection',
   )
 
   screen.classList.remove('hidden')

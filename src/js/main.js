@@ -7,6 +7,8 @@ import { showFeedback, hideFeedback } from './ui/feedback-badge.js'
 import { updateScoreDisplay } from './ui/score-display.js'
 import { showResults, hideResults, initPlayAgain } from './ui/results-screen.js'
 import { hasSeenTutorial, markTutorialAsSeen, getNValue, saveNValue } from './utils/storage.js'
+import { initTheme } from './utils/theme.js'
+import { initThemeToggle } from './ui/theme-toggle.js'
 
 // Game configuration (can be changed from main menu)
 let N = getNValue()
@@ -281,6 +283,8 @@ function startGameWithTransition() {
 startGame = startGameWithTransition
 
 // Initialize
+initTheme()
+initThemeToggle()
 initMenuListeners()
 
 // Guard against a second module evaluation (HMR) starting an extra timer

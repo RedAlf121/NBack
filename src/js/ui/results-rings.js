@@ -17,9 +17,10 @@ const ANIMATION_MS = 700
  * Replaces any previously rendered ring.
  * @param {HTMLElement} container
  * @param {number} fraction - Progress between 0 and 1
- * @param {string} color - Ring stroke colour
+ * @param {string} color - Ring stroke colour (CSS can override it)
+ * @param {string} [colorClass] - Extra class used to theme the ring
  */
-export function renderProgressRing(container, fraction, color) {
+export function renderProgressRing(container, fraction, color, colorClass = '') {
   if (!container) return
 
   const value = Math.min(Math.max(fraction, 0), 1)
@@ -37,6 +38,7 @@ export function renderProgressRing(container, fraction, color) {
 
   svg
     .append('circle')
+    .attr('class', 'ring-track')
     .attr('cx', CENTER)
     .attr('cy', CENTER)
     .attr('r', RADIUS)
@@ -48,6 +50,7 @@ export function renderProgressRing(container, fraction, color) {
 
   const path = svg
     .append('path')
+    .attr('class', `ring-value ${colorClass}`.trim())
     .attr('transform', `translate(${CENTER},${CENTER})`)
     .attr('fill', 'none')
     .attr('stroke', color)
