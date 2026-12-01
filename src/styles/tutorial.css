@@ -164,6 +164,37 @@ button:active {
 }
 
 /* Feedback */
+#match-counter {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #1f2937;
+  background: #f3f4f6;
+  padding: 0.5rem 1.5rem;
+  border-radius: 0.5rem;
+  margin: 0.5rem 0;
+}
+
+#match-count {
+  color: #10b981;
+  font-weight: 700;
+}
+
+.completion-message {
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin-top: 1rem;
+  padding: 1rem;
+  border-radius: 0.5rem;
+  text-align: center;
+  animation: fadeIn 0.3s ease-in;
+}
+
+.completion-message.error {
+  background: #fee2e2;
+  color: #991b1b;
+  border: 2px solid #fca5a5;
+}
+
 #feedback-3 {
   font-size: 1.75rem;
   font-weight: 700;

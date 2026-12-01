@@ -83,26 +83,18 @@ function setupStep3() {
   const feedbackEl = document.getElementById('feedback-3')
   const matchButton = document.getElementById('match-button-3')
   const currentColorDisplay = document.getElementById('current-color-display-3')
+  const matchCountEl = document.getElementById('match-count')
+  const completionMessageEl = document.getElementById('completion-message-3')
   
   // Initialize current color display
   currentColorDisplay.style.backgroundColor = COLORS[0]
+  matchCountEl.textContent = '0'
+  completionMessageEl.textContent = ''
+  completionMessageEl.className = 'completion-message'
   
   currentMatchIndex = 0
   
-  // Auto-advance the sequence
-  advanceInterval = setInterval(() => {
-    sequence3.advance()
-    const currentIndex = sequence3.currentIndex
-    
-    // Update current color display
-    currentColorDisplay.style.backgroundColor = COLORS[currentIndex]
-    
-    // If we've reached the end, stop advancing
-    if (currentIndex >= COLORS.length - 1) {
-      clearInterval(advanceInterval)
-    }
-  }, 2000)
-  
+  // Function to handle match press
   const onMatchPress = () => {
     const currentIndex = sequence3.currentIndex
     
@@ -115,6 +107,7 @@ function setupStep3() {
       feedbackEl.className = 'feedback feedback-success'
       
       currentMatchIndex++
+      matchCountEl.textContent = currentMatchIndex.toString()
       
       // If all matches found, advance to step 4
       if (currentMatchIndex >= MATCH_POSITIONS.length) {
@@ -136,6 +129,34 @@ function setupStep3() {
       }, 1000)
     }
   }
+  
+  // Auto-advance the sequence
+  advanceInterval = setInterval(() => {
+    const previousIndex = sequence3.currentIndex
+    sequence3.advance()
+    const currentIndex = sequence3.currentIndex
+    
+    // Update current color display
+    currentColorDisplay.style.backgroundColor = COLORS[currentIndex]
+    
+    // If we've reached the end and haven't completed all matches
+    if (currentIndex >= COLORS.length - 1 && previousIndex < COLORS.length - 1) {
+      clearInterval(advanceInterval)
+      matchButton.disabled = true
+      
+      // Check if all matches were found
+      if (currentMatchIndex < MATCH_POSITIONS.length) {
+        completionMessageEl.textContent = 'No completaste todos los matches. Intenta de nuevo...'
+        completionMessageEl.className = 'completion-message error'
+        
+        // Restart the tutorial step after 3 seconds
+        setTimeout(() => {
+          steps.showStep(3)
+          setupStep3()
+        }, 3000)
+      }
+    }
+  }, 2000)
   
   matchButton.addEventListener('click', onMatchPress)
   
