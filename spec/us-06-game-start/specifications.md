@@ -1,6 +1,6 @@
 # Especificaciones técnicas — US-06
 
-## Estado: ❌ No implementada
+## Estado: ✅ Implementada
 
 ## Análisis técnico
 
