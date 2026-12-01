@@ -18,7 +18,7 @@
 Seleccionar 6 colores que sean distinguibles incluso para usuarios con daltonismo:
 - Evitar combinaciones problemáticas: rojo/verde, azul/morado
 - Usar colores con alto contraste entre sí
-- Colores propuestos: `#0077BB` (azul), `#EE7733` (naranja), `#CCBB44` (amarillo), `#228833` (verde), `#44AA99` (teal), `#882255` (púrpura oscuro)
+- Colores propuestos: `#0077BB` (azul), `#EE7733` (naranja), `#CCBB44` (amarillo), `#228833` (verde), `#A0522D` (marrón), `#882255` (púrpura oscuro)
 
 > **Nota**: Estos colores se basan en paletas accesibles (ColorBrewer / viridis). Ajustar si es necesario tras pruebas visuales.
 
