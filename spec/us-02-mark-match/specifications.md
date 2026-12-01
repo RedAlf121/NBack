@@ -8,7 +8,7 @@
 |-----------|-------|-------|
 | Input method | Tecla + Botón | Ambos para accesibilidad |
 | Post-response pause | 1500ms | Pausa antes del siguiente estímulo |
-| Feedback visual | Flash en botón | Indicador al presionar |
+| Feedback visual | Texto "✓ Correct" / "✗ Fail" | Sin fondo ni sombra: no parece un botón |
 | Score display | Temporal | Se mostrará durante el juego, se quitará en US-03 |
 
 ## Análisis técnico
@@ -78,16 +78,30 @@ Para cada posición desde N en adelante, hay 4 escenarios:
 ### UI Components
 
 **Match Button (`match-button.js`):**
-- Botón visible con texto "Match" o "¡Coincidencia!"
+- Botón visible con texto "Match (Espacio)"
 - Atajo de teclado: barra espaciadora
-- Al presionar: flash visual (cambio de color/borde por 200ms)
+- Al presionar: se oculta (junto con la barra de progreso) y deja su lugar al badge de feedback
+- Vuelve a mostrarse cuando aparece el siguiente estímulo
 - Callback: `onMatchPress()` que se integra con response-tracker
+
+**Feedback Badge (`feedback-badge.js`):**
+- Ocupa exactamente el lugar del botón (misma caja, sin salto de layout)
+- Texto plano, sin fondo ni sombra, para que no se confunda con un botón
+- Verde "✓ Correct" si fue **hit**; rojo "✗ Fail" si fue **false alarm**
+- Visible solo durante la pausa post-respuesta (1500ms); se oculta al aparecer el siguiente estímulo
+- No se muestra feedback en los **misses** (no hay pulsación que evaluar)
+
+**Progress Bar (`main.js`):**
+- Se muestra llena al aparecer el estímulo y se **vacía** durante los 3000ms del intervalo
+- Anclada a la izquierda: la barra se retrae de derecha a izquierda
+- Se oculta al presionar Match, de modo que la pausa de 1500ms nunca la mueve
+- Se vuelve a mostrar (llena) al aparecer el siguiente estímulo
 
 **Score Display (`score-display.js`):**
 - Dos contadores visibles durante el juego: "Matches: X" y "Fallos: Y"
 - Se actualizan en tiempo real después de cada clasificación
 - **Temporal**: se quitará en US-03 (reemplazado por pantalla de resultados final)
-- Contadores: hits + falseAlarms (total de marcas), misses (falta de marcas cuando debía haber)
+- Contadores: hits (matches correctos), misses + falseAlarms (todos los fallos)
 
 ### Integración en main.js
 
@@ -109,9 +123,10 @@ Para cada posición desde N en adelante, hay 4 escenarios:
    b. Obtener isMatch del motor
    c. tracker.recordResponse(currentIndex, isMatch)
    d. Actualizar contadores en UI
-   e. Flash en botón
-   f. Esperar 1500ms
-   g. advanceToNext()
+   e. Ocultar barra de progreso y botón
+   f. Mostrar badge de feedback (Correct / Fail)
+   g. Esperar 1500ms
+   h. advanceToNext()
 ```
 
 ## Preparación de tests
