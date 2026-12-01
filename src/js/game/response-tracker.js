@@ -47,4 +47,26 @@ export class ResponseTracker {
       correctRejections: this.correctRejections,
     }
   }
+
+  /**
+   * Computes the player's accuracy as fractions between 0 and 1.
+   * - global: (hits + correctRejections) / every classified stimulus
+   * - detection: hits / (hits + misses), i.e. how well real matches were found
+   * @returns {{ global: number, detection: number }}
+   */
+  getAccuracy() {
+    const stats = this.getStats()
+    const total =
+      stats.hits + stats.misses + stats.falseAlarms + stats.correctRejections
+
+    if (total === 0) {
+      return { global: 0, detection: 0 }
+    }
+
+    const global = (stats.hits + stats.correctRejections) / total
+    const facedMatches = stats.hits + stats.misses
+    const detection = facedMatches === 0 ? 0 : stats.hits / facedMatches
+
+    return { global, detection }
+  }
 }

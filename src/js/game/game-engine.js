@@ -25,6 +25,14 @@ export class GameEngine {
   }
 
   /**
+   * Whether the player is on the last stimulus of the sequence.
+   * @returns {boolean}
+   */
+  isFinished() {
+    return this.currentIndex >= this.sequence.length - 1
+  }
+
+  /**
    * @returns {{ currentIndex: number, currentStimulus: string, sequence: string[], isMatch: boolean }}
    */
   getState() {

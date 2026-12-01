@@ -5,6 +5,7 @@ import { showStimulus } from './ui/stimulus-display.js'
 import { initMatchButton, hideMatchButton, showMatchButton } from './ui/match-button.js'
 import { showFeedback, hideFeedback } from './ui/feedback-badge.js'
 import { updateScoreDisplay } from './ui/score-display.js'
+import { showResults, hideResults, initPlayAgain } from './ui/results-screen.js'
 
 const N = 2
 const MATCH_PROBABILITY = 0.4
@@ -21,21 +22,20 @@ const COLORS = [
   '#882255', // púrpura oscuro
 ]
 
-// Generate the sequence
-const sequence = generateSequence(SEQUENCE_LENGTH, N, MATCH_PROBABILITY, COLORS)
-
-// Initialize game engine and response tracker
-const engine = new GameEngine(sequence, N)
-const tracker = new ResponseTracker()
-
 const PROGRESS_BAR_ID = 'progress-bar'
 const PROGRESS_CONTAINER_ID = 'progress-container'
 
-// State for timing
+// Game state (recreated on every game)
+let sequence = []
+let engine = null
+let tracker = null
+
+// Timing and interaction state
 let timerId = null
 let progressIntervalId = null
 let markedCurrent = false
 let progressStartTime = 0
+let isGameActive = false
 
 function startProgressBar(durationMs) {
   const bar = document.getElementById(PROGRESS_BAR_ID)
@@ -81,31 +81,71 @@ function hideProgressBar() {
   resetProgressBar()
 }
 
-// Show first stimulus
-showStimulus(engine.getState().currentStimulus)
-updateScoreDisplay(0, 0)
-showProgressBar()
-startProgressBar(STIMULUS_INTERVAL_MS)
+function clearTimers() {
+  if (timerId) {
+    clearTimeout(timerId)
+    timerId = null
+  }
+  if (progressIntervalId) {
+    clearInterval(progressIntervalId)
+    progressIntervalId = null
+  }
+}
+
+/**
+ * Starts a fresh game: regenerates the sequence and resets all state.
+ */
+function startGame() {
+  clearTimers()
+  hideResults()
+
+  sequence = generateSequence(SEQUENCE_LENGTH, N, MATCH_PROBABILITY, COLORS)
+  engine = new GameEngine(sequence, N)
+  tracker = new ResponseTracker()
+
+  markedCurrent = false
+  isGameActive = true
+
+  updateScoreDisplay(0, 0)
+  hideFeedback()
+  showMatchButton()
+  showStimulus(engine.getState().currentStimulus)
+  showProgressBar()
+  startProgressBar(STIMULUS_INTERVAL_MS)
+  timerId = setTimeout(advanceToNext, STIMULUS_INTERVAL_MS)
+}
+
+/**
+ * Ends the game and shows the results dashboard.
+ */
+function finishGame() {
+  isGameActive = false
+  clearTimers()
+  hideProgressBar()
+  hideMatchButton()
+  hideFeedback()
+
+  const stats = tracker.getStats()
+  const accuracy = tracker.getAccuracy()
+  showResults(stats, accuracy)
+}
 
 // Function to advance to next stimulus
 function advanceToNext() {
+  if (!isGameActive) return
+
   const currentState = engine.getState()
 
   // Check if current stimulus was a match the player did not mark
   if (currentState.currentIndex > 0 && !markedCurrent) {
-    const currentIndex = currentState.currentIndex
-    const wasMatch = currentIndex >= N && sequence[currentIndex] === sequence[currentIndex - N]
-    tracker.advanceWithoutResponse(currentIndex, wasMatch)
+    tracker.advanceWithoutResponse(currentState.currentIndex, currentState.isMatch)
     const stats = tracker.getStats()
     updateScoreDisplay(stats.hits, stats.misses + stats.falseAlarms)
   }
 
   // Check if game is finished
-  if (currentState.currentIndex >= sequence.length - 1) {
-    hideProgressBar()
-    hideMatchButton()
-    hideFeedback()
-    if (timerId) clearTimeout(timerId)
+  if (engine.isFinished()) {
+    finishGame()
     return
   }
 
@@ -125,7 +165,7 @@ function advanceToNext() {
 
 // Match press handler
 function onMatchPress() {
-  if (markedCurrent) return // Already marked this stimulus
+  if (!isGameActive || markedCurrent) return // Ignore presses outside play or double marks
 
   const state = engine.getState()
   markedCurrent = true
@@ -145,13 +185,14 @@ function onMatchPress() {
   timerId = setTimeout(advanceToNext, POST_RESPONSE_PAUSE_MS)
 }
 
-// Initialize match button
+// Initialize controls
 initMatchButton(onMatchPress)
+initPlayAgain(startGame)
 
 // Guard against a second module evaluation (HMR) starting an extra timer
 if (!window.nbackInitialized) {
   window.nbackInitialized = true
-  timerId = setTimeout(advanceToNext, STIMULUS_INTERVAL_MS)
+  startGame()
 }
 
 export { sequence, engine, tracker }

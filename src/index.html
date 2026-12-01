@@ -55,6 +55,46 @@
       </div>
     </div>
   </div>
+
+  <!-- End-of-game results dashboard -->
+  <div
+    id="results-screen"
+    class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4"
+  >
+    <div class="w-full max-w-md bg-white rounded-2xl shadow-2xl p-6 sm:p-8">
+      <h2 class="text-2xl font-bold text-center text-gray-800 mb-6">Resultados</h2>
+
+      <div class="grid grid-cols-2 gap-4">
+        <div class="rounded-xl bg-green-50 p-4 text-center">
+          <div class="text-sm font-medium text-green-700">Aciertos</div>
+          <div id="results-hits" class="text-3xl font-bold text-green-600">0</div>
+        </div>
+
+        <div class="rounded-xl bg-red-50 p-4 text-center">
+          <div class="text-sm font-medium text-red-700">Fallos</div>
+          <div id="results-misses" class="text-3xl font-bold text-red-600">0</div>
+        </div>
+
+        <div class="rounded-xl bg-blue-50 p-4 text-center">
+          <div class="text-sm font-medium text-blue-700">Precisión global</div>
+          <div id="results-global" class="text-3xl font-bold text-blue-600">0%</div>
+        </div>
+
+        <div class="rounded-xl bg-purple-50 p-4 text-center">
+          <div class="text-sm font-medium text-purple-700">Precisión de detección</div>
+          <div id="results-detection" class="text-3xl font-bold text-purple-600">0%</div>
+        </div>
+      </div>
+
+      <button
+        id="play-again-button"
+        class="mt-6 w-full bg-blue-600 text-white font-bold rounded-lg shadow-md py-3 hover:bg-blue-700 active:scale-95 transition"
+      >
+        Jugar de nuevo
+      </button>
+    </div>
+  </div>
+
   <script type="module" src="/js/main.js"></script>
 </body>
 </html>
