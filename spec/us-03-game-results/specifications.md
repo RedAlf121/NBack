@@ -50,24 +50,39 @@ getAccuracy() {
 
 ### 3. Pantalla de resultados (UI)
 
-**Dónde:** Nuevo módulo `src/js/ui/results-screen.js`
+**Dónde:** `src/js/ui/results-screen.js` y `src/js/ui/results-rings.js`
 
-Debe:
+El dashboard muestra, de arriba a abajo:
 
-- Crear un overlay/pantalla que aparezca al finalizar
-- Mostrar 4 métricas en formato claro:
-  - **Aciertos:** número de hits
-  - **Fallos:** número de misses
-  - **Precisión global:** porcentaje (ej: "75%")
-  - **Precisión de detección:** porcentaje (ej: "80%")
+- **Precisión global:** anillo de progreso (d3/SVG) con el porcentaje debajo
+- **Precisión de detección:** anillo de progreso (d3/SVG) con el porcentaje debajo
+- **Aciertos:** número de hits
+- **Fallos:** número de misses
+- **Tamaño de la secuencia:** cantidad de estímulos jugados
 - Botón "Jugar de nuevo"
 - Diseño responsive y consistente con el resto del juego
 
+Los anillos se dibujan con **d3** (`arc`, `select`, transiciones), animados de 0 al valor final. Si el entorno prefiere movimiento reducido (`prefers-reduced-motion`), se dibuja el anillo final sin animación.
+
 **Funciones:**
 
-- `showResults(stats, accuracy)` — muestra la pantalla con los datos
+- `showResults(stats, accuracy, sequenceLength)` — muestra la pantalla con los datos
 - `hideResults()` — oculta la pantalla
-- `onPlayAgain(callback)` — registra callback para el botón
+- `initPlayAgain(callback)` — registra callback para el botón
+
+**Resumen de datos:**
+
+`src/js/game/results-summary.js` (lógica pura, sin DOM) recibe `stats`, `accuracy` y `sequenceLength` y devuelve:
+
+```javascript
+{
+  hits, misses, sequenceLength,
+  global: { fraction, percent },      // fraction para el anillo, percent para el texto
+  detection: { fraction, percent },
+}
+```
+
+`fraction` se limita al rango `0..1` y `percent` se redondea al entero más cercano.
 
 ### 4. Flujo de fin de juego
 
@@ -76,7 +91,7 @@ En `main.js`, cuando `engine.isFinished()`:
 1. Detener todos los timers
 2. Ocultar elementos del juego (botón match, feedback, barra de progreso)
 3. Calcular métricas finales con `tracker.getStats()` y `tracker.getAccuracy()`
-4. Mostrar pantalla de resultados
+4. Mostrar pantalla de resultados pasando también `sequence.length` (tamaño de la secuencia)
 5. Registrar callback de "Jugar de nuevo" para reiniciar el juego
 
 ### 5. Reinicio del juego
@@ -99,6 +114,8 @@ El botón "Jugar de nuevo" debe:
 4. **Juego muy corto:** Si la secuencia es corta (ej: 5 estímulos), las métricas siguen siendo válidas
 5. **División por cero:** Manejar casos donde `hits + misses === 0` o `total === 0` retornando `0`
 6. **Reinicio múltiple:** El jugador puede hacer clic en "Jugar de nuevo" múltiples veces sin problemas
+7. **Precisión 0%:** El anillo dibuja solo la pista gris (sin arco de progreso) y el texto muestra `0%`
+8. **Re-render del dashboard:** Cada partida elimina el SVG anterior antes de dibujar los anillos, evitando duplicados
 
 ## Preparación de tests
 
@@ -114,12 +131,22 @@ El botón "Jugar de nuevo" debe:
 - Retorna `0` para precisión de detección cuando `hits + misses === 0`
 - Retorna `0` para precisión global cuando `total === 0`
 
-### Tests para UI (opcional, verificación manual)
+### Tests para `summarizeResults()`
 
-- Pantalla de resultados muestra hits, misses, precisión global y precisión de detección
+- Conserva aciertos, fallos y tamaño de la secuencia
+- Expone `fraction` para los anillos y `percent` redondeado para el texto
+- Limita fracciones fuera de `0..1` (por ejemplo, `1.5` → `100`, `-0.2` → `0`)
+- Devuelve `0%` cuando todavía no hay precisión
+
+### Tests para UI (verificación manual)
+
+- Pantalla de resultados muestra los anillos de precisión global y de detección
+- El porcentaje aparece debajo de cada anillo
+- Se muestran aciertos, fallos y el tamaño de la secuencia
 - Botón "Jugar de nuevo" reinicia el juego
 - Diseño responsive
 
 ## Dependencias
 
 - ✅ US-02: Marcar coincidencia (completada)
+- `d3` (^7.9.2) — gráficos de anillos
