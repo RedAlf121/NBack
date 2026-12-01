@@ -13,6 +13,9 @@
     .match-button-transition {
       transition: all 150ms ease;
     }
+    #progress-bar {
+      transition: width 100ms linear;
+    }
   </style>
 </head>
 <body>
@@ -25,6 +28,11 @@
 
     <!-- Stimulus display -->
     <div id="stimulus-display" class="w-48 h-48 rounded-lg shadow-lg transition-colors duration-300"></div>
+
+    <!-- Progress bar (drains from full to empty) -->
+    <div id="progress-container" class="w-48 h-2 bg-gray-300 rounded-full overflow-hidden flex justify-start">
+      <div id="progress-bar" class="h-full bg-blue-500" style="width: 100%"></div>
+    </div>
 
     <!-- Match button -->
     <button

@@ -27,13 +27,64 @@ const sequence = generateSequence(SEQUENCE_LENGTH, N, MATCH_PROBABILITY, COLORS)
 const engine = new GameEngine(sequence, N)
 const tracker = new ResponseTracker()
 
+const PROGRESS_BAR_ID = 'progress-bar'
+const PROGRESS_CONTAINER_ID = 'progress-container'
+
 // State for timing
 let timerId = null
+let progressIntervalId = null
 let markedCurrent = false
+let progressStartTime = 0
+
+function startProgressBar(durationMs) {
+  const bar = document.getElementById(PROGRESS_BAR_ID)
+  if (!bar) return
+
+  if (progressIntervalId) clearInterval(progressIntervalId)
+
+  progressStartTime = Date.now()
+  bar.style.width = '100%'
+
+  // The bar drains while the stimulus is on screen: it starts full and
+  // shrinks towards its anchor until it reaches 0.
+  progressIntervalId = setInterval(() => {
+    const elapsed = Date.now() - progressStartTime
+    const remaining = Math.max(1 - elapsed / durationMs, 0)
+    bar.style.width = remaining * 100 + '%'
+
+    if (remaining <= 0) {
+      clearInterval(progressIntervalId)
+      progressIntervalId = null
+    }
+  }, 50)
+}
+
+function resetProgressBar() {
+  const bar = document.getElementById(PROGRESS_BAR_ID)
+  if (!bar) return
+  if (progressIntervalId) clearInterval(progressIntervalId)
+  progressIntervalId = null
+  bar.style.width = '100%'
+}
+
+// The bar only measures stimulus time, so it is hidden while the game waits
+// for the next stimulus (e.g. during the post-response pause).
+function showProgressBar() {
+  const container = document.getElementById(PROGRESS_CONTAINER_ID)
+  if (container) container.style.visibility = 'visible'
+}
+
+function hideProgressBar() {
+  const container = document.getElementById(PROGRESS_CONTAINER_ID)
+  if (container) container.style.visibility = 'hidden'
+  resetProgressBar()
+}
 
 // Show first stimulus
 showStimulus(engine.getState().currentStimulus)
 updateScoreDisplay(0, 0)
+showProgressBar()
+startProgressBar(STIMULUS_INTERVAL_MS)
 
 // Function to advance to next stimulus
 function advanceToNext() {
@@ -50,6 +101,7 @@ function advanceToNext() {
 
   // Check if game is finished
   if (currentState.currentIndex >= sequence.length - 1) {
+    hideProgressBar()
     if (timerId) clearTimeout(timerId)
     return
   }
@@ -60,7 +112,9 @@ function advanceToNext() {
   showStimulus(newState.currentStimulus)
   markedCurrent = false
 
-  // Schedule next advance
+  // New stimulus: restart the bar and schedule the next advance
+  showProgressBar()
+  startProgressBar(STIMULUS_INTERVAL_MS)
   timerId = setTimeout(advanceToNext, STIMULUS_INTERVAL_MS)
 }
 
@@ -76,8 +130,10 @@ function onMatchPress() {
   const stats = tracker.getStats()
   updateScoreDisplay(stats.hits, stats.misses + stats.falseAlarms)
 
-  // Cancel current timer and schedule advance after pause
+  // Cancel the current timer and wait before the next stimulus.
+  // The bar is hidden so the pause never drives the progress bar.
   if (timerId) clearTimeout(timerId)
+  hideProgressBar()
   timerId = setTimeout(advanceToNext, POST_RESPONSE_PAUSE_MS)
 }
 
