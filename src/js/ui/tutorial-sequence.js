@@ -1,6 +1,6 @@
 /**
  * Tutorial sequence component.
- * Renders a visual array of stimuli with a pointer and comparison highlighting.
+ * Renders a visual array of stimuli with a pointer and arrow indicating comparison.
  */
 export class TutorialSequence {
   /**
@@ -13,10 +13,13 @@ export class TutorialSequence {
     this.sequence = sequence
     this.n = n
     this.currentIndex = 0
+    this.showArrow = false
+    this.highlightBoth = false
   }
 
   /**
-   * Renders the complete sequence with current pointer and comparison highlighting.
+   * Renders the complete sequence with current pointer highlighted.
+   * Optionally shows an arrow pointing to N-back position or highlights both cells.
    */
   render() {
     this.container.innerHTML = ''
@@ -28,13 +31,36 @@ export class TutorialSequence {
       cell.className = 'tutorial-cell'
       cell.style.backgroundColor = color
 
+      // Highlight current stimulus with stronger glow
       if (index === this.currentIndex) {
         cell.classList.add('current')
-      }
-
-      // Highlight N-2 back if applicable
-      if (index === this.currentIndex - this.n) {
-        cell.classList.add('compare')
+        
+        // Show arrow pointing to N-back if enabled
+        if (this.showArrow && this.currentIndex >= this.n) {
+          cell.classList.add('with-arrow')
+          
+          // Create arrow element
+          const arrow = document.createElement('div')
+          arrow.className = 'comparison-arrow'
+          arrow.textContent = '↓'
+          
+          // Position arrow above the N-back cell
+          const nBackIndex = this.currentIndex - this.n
+          const nBackCell = arrayEl.children[nBackIndex]
+          if (nBackCell) {
+            nBackCell.classList.add('n-back-target')
+            nBackCell.appendChild(arrow)
+          }
+        }
+        
+        // Highlight both current and N-back without arrow (for match feedback)
+        if (this.highlightBoth && this.currentIndex >= this.n) {
+          const nBackIndex = this.currentIndex - this.n
+          const nBackCell = arrayEl.children[nBackIndex]
+          if (nBackCell) {
+            nBackCell.classList.add('n-back-highlighted')
+          }
+        }
       }
 
       arrayEl.appendChild(cell)
@@ -50,6 +76,8 @@ export class TutorialSequence {
   advance() {
     if (this.currentIndex < this.sequence.length - 1) {
       this.currentIndex++
+      this.showArrow = false
+      this.highlightBoth = false
       this.render()
     }
     return this.currentIndex
@@ -72,6 +100,26 @@ export class TutorialSequence {
    */
   moveTo(index) {
     this.currentIndex = index
+    this.showArrow = false
+    this.highlightBoth = false
+    this.render()
+  }
+
+  /**
+   * Shows or hides the comparison arrow.
+   * @param {boolean} show
+   */
+  setArrowVisible(show) {
+    this.showArrow = show
+    this.render()
+  }
+
+  /**
+   * Highlights both current and N-back cells without arrow.
+   * @param {boolean} highlight
+   */
+  setHighlightBoth(highlight) {
+    this.highlightBoth = highlight
     this.render()
   }
 }

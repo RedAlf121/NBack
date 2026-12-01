@@ -1,6 +1,6 @@
 /**
  * Tutorial main entry point.
- * Manages the interactive tutorial flow.
+ * Manages the interactive tutorial flow with auto-advancing sequence.
  */
 
 import { TutorialSequence } from './ui/tutorial-sequence.js'
@@ -14,7 +14,23 @@ const COLORS = [
 const N = 2
 const steps = new TutorialSteps()
 
-// Step 1: Show sequence and animate pointer
+// Find all match positions in the sequence
+function findMatchPositions() {
+  const matches = []
+  for (let i = N; i < COLORS.length; i++) {
+    if (COLORS[i] === COLORS[i - N]) {
+      matches.push(i)
+    }
+  }
+  return matches
+}
+
+const MATCH_POSITIONS = findMatchPositions() // [2, 6]
+let currentMatchIndex = 0
+let sequence3 = null
+let advanceInterval = null
+
+// Step 1: Show sequence and animate pointer through entire sequence
 const sequence1 = new TutorialSequence(
   document.getElementById('sequence-display-1'),
   COLORS,
@@ -22,7 +38,7 @@ const sequence1 = new TutorialSequence(
 )
 sequence1.render()
 
-// Animate pointer automatically
+// Animate pointer automatically through entire sequence
 let pointer1 = 0
 const interval1 = setInterval(() => {
   pointer1++
@@ -30,14 +46,13 @@ const interval1 = setInterval(() => {
     sequence1.advance()
   } else {
     clearInterval(interval1)
+    // Auto-advance to step 2 after 1 second
+    setTimeout(() => {
+      steps.next()
+      setupStep2()
+    }, 1000)
   }
 }, 2000)
-
-document.getElementById('next-1').addEventListener('click', () => {
-  clearInterval(interval1)
-  steps.next()
-  setupStep2()
-})
 
 // Step 2: Show comparison at index 2
 function setupStep2() {
@@ -46,46 +61,78 @@ function setupStep2() {
     COLORS,
     N
   )
-  sequence2.moveTo(2) // Position at index 2 to show the match
+  sequence2.moveTo(2) // Position at index 2 to show the first match
+  sequence2.setArrowVisible(true) // Show arrow pointing to N-back
   
-  document.getElementById('next-2').addEventListener('click', () => {
+  // Auto-advance to step 3 after 3 seconds
+  setTimeout(() => {
     steps.next()
     setupStep3()
-  })
+  }, 3000)
 }
 
 // Step 3: Interactive match detection
 function setupStep3() {
-  const sequence3 = new TutorialSequence(
+  sequence3 = new TutorialSequence(
     document.getElementById('sequence-display-3'),
     COLORS,
     N
   )
-  sequence3.moveTo(2)
+  sequence3.moveTo(0)
   
   const feedbackEl = document.getElementById('feedback-3')
   const matchButton = document.getElementById('match-button-3')
+  const currentColorDisplay = document.getElementById('current-color-display-3')
+  
+  // Initialize current color display
+  currentColorDisplay.style.backgroundColor = COLORS[0]
+  
+  currentMatchIndex = 0
+  
+  // Auto-advance the sequence
+  advanceInterval = setInterval(() => {
+    sequence3.advance()
+    const currentIndex = sequence3.currentIndex
+    
+    // Update current color display
+    currentColorDisplay.style.backgroundColor = COLORS[currentIndex]
+    
+    // If we've reached the end, stop advancing
+    if (currentIndex >= COLORS.length - 1) {
+      clearInterval(advanceInterval)
+    }
+  }, 2000)
   
   matchButton.addEventListener('click', () => {
-    if (sequence3.isMatch()) {
+    const currentIndex = sequence3.currentIndex
+    
+    // Check if this is the next expected match
+    if (currentMatchIndex < MATCH_POSITIONS.length && 
+        currentIndex === MATCH_POSITIONS[currentMatchIndex]) {
+      // Correct match! Highlight both cells without arrow
+      sequence3.setHighlightBoth(true)
       feedbackEl.textContent = '✓ ¡Correcto!'
-      feedbackEl.className = 'feedback-success'
+      feedbackEl.className = 'feedback feedback-success'
       
-      // Disable button to prevent multiple clicks
-      matchButton.disabled = true
+      currentMatchIndex++
       
-      // Auto-advance after 1.5 seconds
-      setTimeout(() => {
-        steps.next()
-      }, 1500)
+      // If all matches found, advance to step 4
+      if (currentMatchIndex >= MATCH_POSITIONS.length) {
+        clearInterval(advanceInterval)
+        matchButton.disabled = true
+        
+        setTimeout(() => {
+          steps.next()
+        }, 1500)
+      }
     } else {
-      feedbackEl.textContent = '✗ Intenta de nuevo'
-      feedbackEl.className = 'feedback-error'
+      // Incorrect match
+      feedbackEl.textContent = '✗ Ese no es un match'
+      feedbackEl.className = 'feedback feedback-error'
       
-      // Clear feedback after 1 second
       setTimeout(() => {
         feedbackEl.textContent = ''
-        feedbackEl.className = ''
+        feedbackEl.className = 'feedback'
       }, 1000)
     }
   })

@@ -35,18 +35,18 @@ describe('TutorialSequence', () => {
       expect(cells[0].classList.contains('current')).toBe(true)
     })
 
-    it('marks cell at N-2 as compare when current >= N', () => {
+    it('marks cell at N-2 as n-back-target when arrow is shown', () => {
       sequence.moveTo(2)
+      sequence.setArrowVisible(true)
       const cells = container.querySelectorAll('.tutorial-cell')
       expect(cells[2].classList.contains('current')).toBe(true)
-      expect(cells[0].classList.contains('compare')).toBe(true)
+      expect(cells[0].classList.contains('n-back-target')).toBe(true)
     })
 
-    it('does not mark compare when current < N', () => {
-      sequence.render()
+    it('does not mark n-back-target when arrow is hidden', () => {
+      sequence.moveTo(2)
       const cells = container.querySelectorAll('.tutorial-cell')
-      expect(cells[0].classList.contains('compare')).toBe(false)
-      expect(cells[1].classList.contains('compare')).toBe(false)
+      expect(cells[0].classList.contains('n-back-target')).toBe(false)
     })
   })
 
@@ -113,12 +113,65 @@ describe('TutorialSequence', () => {
       expect(cells[5].classList.contains('current')).toBe(true)
     })
 
-    it('updates compare highlighting correctly', () => {
-      sequence.render()
-      sequence.moveTo(6)
+    it('hides arrow when moving to a new position', () => {
+      sequence.moveTo(2)
+      sequence.setArrowVisible(true)
+      sequence.moveTo(3)
+      expect(sequence.showArrow).toBe(false)
+    })
+  })
+
+  describe('setArrowVisible', () => {
+    it('shows arrow when set to true', () => {
+      sequence.moveTo(2)
+      sequence.setArrowVisible(true)
+      expect(sequence.showArrow).toBe(true)
       const cells = container.querySelectorAll('.tutorial-cell')
-      expect(cells[6].classList.contains('current')).toBe(true)
-      expect(cells[4].classList.contains('compare')).toBe(true)
+      expect(cells[2].classList.contains('with-arrow')).toBe(true)
+    })
+
+    it('hides arrow when set to false', () => {
+      sequence.moveTo(2)
+      sequence.setArrowVisible(true)
+      sequence.setArrowVisible(false)
+      expect(sequence.showArrow).toBe(false)
+    })
+  })
+
+  describe('setHighlightBoth', () => {
+    it('highlights both current and N-back cells without arrow', () => {
+      sequence.moveTo(2)
+      sequence.setHighlightBoth(true)
+      expect(sequence.highlightBoth).toBe(true)
+      const cells = container.querySelectorAll('.tutorial-cell')
+      expect(cells[2].classList.contains('current')).toBe(true)
+      expect(cells[0].classList.contains('n-back-highlighted')).toBe(true)
+      expect(cells[0].classList.contains('n-back-target')).toBe(false)
+    })
+
+    it('removes highlight when set to false', () => {
+      sequence.moveTo(2)
+      sequence.setHighlightBoth(true)
+      sequence.setHighlightBoth(false)
+      expect(sequence.highlightBoth).toBe(false)
+      const cells = container.querySelectorAll('.tutorial-cell')
+      expect(cells[0].classList.contains('n-back-highlighted')).toBe(false)
+    })
+  })
+
+  describe('state resets', () => {
+    it('resets highlightBoth when advancing', () => {
+      sequence.moveTo(2)
+      sequence.setHighlightBoth(true)
+      sequence.advance()
+      expect(sequence.highlightBoth).toBe(false)
+    })
+
+    it('resets highlightBoth when moving to new position', () => {
+      sequence.moveTo(2)
+      sequence.setHighlightBoth(true)
+      sequence.moveTo(3)
+      expect(sequence.highlightBoth).toBe(false)
     })
   })
 })
