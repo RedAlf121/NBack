@@ -103,7 +103,7 @@ function setupStep3() {
     }
   }, 2000)
   
-  matchButton.addEventListener('click', () => {
+  const onMatchPress = () => {
     const currentIndex = sequence3.currentIndex
     
     // Check if this is the next expected match
@@ -134,6 +134,16 @@ function setupStep3() {
         feedbackEl.textContent = ''
         feedbackEl.className = 'feedback'
       }, 1000)
+    }
+  }
+  
+  matchButton.addEventListener('click', onMatchPress)
+  
+  // Keyboard shortcut: spacebar
+  document.addEventListener('keydown', (e) => {
+    if (e.code === 'Space' && !e.repeat) {
+      e.preventDefault()
+      onMatchPress()
     }
   })
 }
