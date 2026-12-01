@@ -203,6 +203,8 @@ function showMainMenu() {
   const menu = document.getElementById('main-menu')
   const app = document.getElementById('app')
   const resultsScreen = document.getElementById('results-screen')
+  const tutorialButton = document.getElementById('tutorial-button')
+  const tutorialHint = document.getElementById('tutorial-hint')
   
   menu.classList.remove('hidden')
   app.classList.add('hidden')
@@ -211,11 +213,13 @@ function showMainMenu() {
   // Update N display
   updateNTitle()
   
-  // Show tutorial suggestion if first time
+  // Highlight tutorial button and show hint on first visit
   if (!hasSeenTutorial()) {
-    document.getElementById('tutorial-suggestion').classList.remove('hidden')
+    tutorialButton.classList.add('ring-4', 'ring-blue-400', 'ring-offset-2', 'animate-pulse')
+    tutorialHint.classList.remove('hidden')
   } else {
-    document.getElementById('tutorial-suggestion').classList.add('hidden')
+    tutorialButton.classList.remove('ring-4', 'ring-blue-400', 'ring-offset-2', 'animate-pulse')
+    tutorialHint.classList.add('hidden')
   }
 }
 

@@ -40,24 +40,20 @@
       <p class="text-xl text-gray-600">Entrena tu memoria de trabajo</p>
     </div>
 
-    <!-- Tutorial suggestion (shown only on first visit) -->
-    <div id="tutorial-suggestion" class="hidden mb-8 text-center">
-      <div class="bg-blue-50 border-2 border-blue-200 rounded-xl p-6 shadow-xl animate-pulse">
-        <p class="text-gray-800 text-lg font-semibold mb-2">¿Primera vez aquí?</p>
-        <p class="text-gray-600 mb-4">Te recomendamos ver el tutorial antes de jugar</p>
-        <a href="/tutorial.html" class="inline-block bg-green-500 hover:bg-green-600 text-white font-bold px-6 py-3 rounded-lg shadow-lg transition-all hover:scale-105">
-          Ver Tutorial
-        </a>
-      </div>
-    </div>
+    <!-- Tutorial hint (shown only on first visit) -->
 
     <div class="flex flex-col gap-4">
       <button id="start-button" class="bg-green-500 hover:bg-green-600 text-white font-bold text-2xl px-12 py-4 rounded-lg shadow-lg transition-all hover:scale-105">
         Iniciar Juego
       </button>
-      <a href="/tutorial.html" class="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xl px-12 py-3 rounded-lg shadow-lg transition-all hover:scale-105 text-center">
-        Tutorial
-      </a>
+      <div class="flex flex-col items-center gap-2">
+        <a href="/tutorial.html" id="tutorial-button" class="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xl px-12 py-3 rounded-lg shadow-lg transition-all hover:scale-105 text-center">
+          Tutorial
+        </a>
+        <p id="tutorial-hint" class="hidden text-blue-600 text-sm font-medium animate-pulse">
+          👈 Te recomendamos hacer el tutorial antes de jugar
+        </p>
+      </div>
     </div>
   </div>
 
