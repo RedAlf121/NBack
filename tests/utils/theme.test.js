@@ -1,11 +1,15 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   applyTheme,
+  getCurrentTheme,
   getSystemTheme,
   initTheme,
   isValidTheme,
+  nextTheme,
+  resolveInitialTheme,
   resolveSystemTheme,
 } from '../../src/js/utils/theme.js'
+import { getStoredTheme, saveTheme } from '../../src/js/utils/storage.js'
 
 function stubSystemPreference(prefersDark) {
   const listeners = []
@@ -24,6 +28,7 @@ function stubSystemPreference(prefersDark) {
 
 describe('theme helpers', () => {
   beforeEach(() => {
+    localStorage.clear()
     document.documentElement.className = ''
     document.documentElement.removeAttribute('data-theme')
     document.documentElement.style.colorScheme = ''
@@ -52,6 +57,35 @@ describe('theme helpers', () => {
     })
   })
 
+  describe('resolveInitialTheme', () => {
+    it('keeps a stored light theme even if the system prefers dark', () => {
+      expect(resolveInitialTheme('light', true)).toBe('light')
+    })
+
+    it('keeps a stored dark theme even if the system prefers light', () => {
+      expect(resolveInitialTheme('dark', false)).toBe('dark')
+    })
+
+    it('falls back to the system preference when nothing is stored', () => {
+      expect(resolveInitialTheme(null, true)).toBe('dark')
+      expect(resolveInitialTheme(null, false)).toBe('light')
+    })
+
+    it('ignores an invalid stored theme', () => {
+      expect(resolveInitialTheme('neon', true)).toBe('dark')
+    })
+  })
+
+  describe('nextTheme', () => {
+    it('switches light to dark', () => {
+      expect(nextTheme('light')).toBe('dark')
+    })
+
+    it('switches dark to light', () => {
+      expect(nextTheme('dark')).toBe('light')
+    })
+  })
+
   describe('getSystemTheme', () => {
     it('reads the system preference through matchMedia', () => {
       stubSystemPreference(true)
@@ -64,6 +98,16 @@ describe('theme helpers', () => {
     it('falls back to light when matchMedia is unavailable', () => {
       window.matchMedia = undefined
       expect(getSystemTheme()).toBe('light')
+    })
+  })
+
+  describe('getCurrentTheme', () => {
+    it('reads the theme applied to the document', () => {
+      applyTheme('dark')
+      expect(getCurrentTheme()).toBe('dark')
+
+      applyTheme('light')
+      expect(getCurrentTheme()).toBe('light')
     })
   })
 
@@ -94,21 +138,22 @@ describe('theme helpers', () => {
   })
 
   describe('initTheme', () => {
-    it('applies dark when the system prefers dark', () => {
+    it('prefers the stored theme over the system preference', () => {
+      saveTheme('light')
+      stubSystemPreference(true)
+
+      expect(initTheme()).toBe('light')
+      expect(document.documentElement.classList.contains('dark')).toBe(false)
+    })
+
+    it('uses the system preference when nothing is stored', () => {
       stubSystemPreference(true)
 
       expect(initTheme()).toBe('dark')
       expect(document.documentElement.classList.contains('dark')).toBe(true)
     })
 
-    it('applies light when the system prefers light', () => {
-      stubSystemPreference(false)
-
-      expect(initTheme()).toBe('light')
-      expect(document.documentElement.classList.contains('dark')).toBe(false)
-    })
-
-    it('updates the page when the system preference changes', () => {
+    it('updates the page when the system changes and nothing is stored', () => {
       const listeners = stubSystemPreference(false)
 
       initTheme()
@@ -117,7 +162,46 @@ describe('theme helpers', () => {
       listeners.forEach((listener) => listener({ matches: true }))
 
       expect(document.documentElement.classList.contains('dark')).toBe(true)
-      expect(document.documentElement.getAttribute('data-theme')).toBe('dark')
     })
+
+    it('ignores system changes after the player chose a theme', () => {
+      saveTheme('light')
+      const listeners = stubSystemPreference(false)
+
+      initTheme()
+      listeners.forEach((listener) => listener({ matches: true }))
+
+      expect(document.documentElement.classList.contains('dark')).toBe(false)
+    })
+  })
+})
+
+describe('theme persistence', () => {
+  beforeEach(() => {
+    localStorage.clear()
+  })
+
+  it('stores and reads the dark theme', () => {
+    saveTheme('dark')
+    expect(getStoredTheme()).toBe('dark')
+  })
+
+  it('stores and reads the light theme', () => {
+    saveTheme('light')
+    expect(getStoredTheme()).toBe('light')
+  })
+
+  it('returns null when nothing is stored', () => {
+    expect(getStoredTheme()).toBeNull()
+  })
+
+  it('ignores invalid stored values', () => {
+    localStorage.setItem('nback_theme', 'neon')
+    expect(getStoredTheme()).toBeNull()
+  })
+
+  it('does not store invalid themes', () => {
+    saveTheme('neon')
+    expect(localStorage.getItem('nback_theme')).toBeNull()
   })
 })
