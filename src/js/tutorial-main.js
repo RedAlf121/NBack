@@ -141,6 +141,12 @@ function setupStep3() {
       currentMatchIndex++
       matchCountEl.textContent = currentMatchIndex.toString()
       
+      // Clear feedback after 1 second
+      setTimeout(() => {
+        feedbackEl.textContent = ''
+        feedbackEl.className = 'feedback'
+      }, 1000)
+      
       // If all matches found, advance to step 4
       if (currentMatchIndex >= MATCH_POSITIONS.length) {
         clearInterval(advanceInterval)
