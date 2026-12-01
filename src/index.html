@@ -22,7 +22,76 @@
   </style>
 </head>
 <body>
-  <div id="app" class="min-h-screen flex flex-col items-center justify-center bg-gray-100 gap-6">
+  <!-- Main Menu -->
+  <div id="main-menu" class="min-h-screen flex flex-col items-center justify-center bg-gradient-to-br from-blue-500 to-purple-600">
+    <div class="text-center mb-12">
+      <h1 class="text-6xl font-bold text-white mb-4 drop-shadow-lg">N-Back</h1>
+      <p class="text-xl text-blue-100">Entrena tu memoria de trabajo</p>
+    </div>
+
+    <!-- Tutorial suggestion (shown only on first visit) -->
+    <div id="tutorial-suggestion" class="hidden mb-8 text-center">
+      <div class="bg-white/20 backdrop-blur-sm rounded-xl p-6 border-2 border-white/30 shadow-xl animate-pulse">
+        <p class="text-white text-lg font-semibold mb-2">¿Primera vez aquí?</p>
+        <p class="text-blue-100 mb-4">Te recomendamos ver el tutorial antes de jugar</p>
+        <a href="/tutorial.html" class="inline-block bg-green-500 hover:bg-green-600 text-white font-bold px-6 py-3 rounded-lg shadow-lg transition-all hover:scale-105">
+          Ver Tutorial
+        </a>
+      </div>
+    </div>
+
+    <div class="flex flex-col gap-4">
+      <button id="start-button" class="bg-green-500 hover:bg-green-600 text-white font-bold text-2xl px-12 py-4 rounded-lg shadow-lg transition-all hover:scale-105">
+        Iniciar Juego
+      </button>
+      <a href="/tutorial.html" class="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xl px-12 py-3 rounded-lg shadow-lg transition-all hover:scale-105 text-center">
+        Tutorial
+      </a>
+      <button id="config-button" class="bg-gray-600 hover:bg-gray-700 text-white font-bold text-xl px-12 py-3 rounded-lg shadow-lg transition-all hover:scale-105">
+        ⚙️ Configuración
+      </button>
+    </div>
+  </div>
+
+  <!-- Configuration Screen -->
+  <div id="config-screen" class="hidden min-h-screen flex flex-col items-center justify-center bg-gradient-to-br from-blue-500 to-purple-600 p-6">
+    <div class="bg-white rounded-2xl shadow-2xl p-8 max-w-md w-full">
+      <h2 class="text-3xl font-bold text-center text-gray-800 mb-8">Configuración</h2>
+      
+      <div class="mb-8">
+        <label class="block text-lg font-semibold text-gray-700 mb-4 text-center">
+          Valor de N (N-Back)
+        </label>
+        <div class="flex items-center justify-center gap-4">
+          <button id="decrement-n" class="bg-red-500 hover:bg-red-600 text-white font-bold text-2xl w-12 h-12 rounded-full shadow-lg transition-all hover:scale-110">
+            −
+          </button>
+          <input 
+            type="number" 
+            id="n-value" 
+            min="1" 
+            max="9" 
+            value="2" 
+            readonly
+            class="text-4xl font-bold text-center w-24 py-3 bg-gray-100 border-4 border-blue-500 rounded-xl text-gray-800"
+          />
+          <button id="increment-n" class="bg-green-500 hover:bg-green-600 text-white font-bold text-2xl w-12 h-12 rounded-full shadow-lg transition-all hover:scale-110">
+            +
+          </button>
+        </div>
+        <p class="text-sm text-gray-500 text-center mt-3">
+          Compara el estímulo actual con el de N pasos atrás
+        </p>
+      </div>
+
+      <button id="save-config" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold text-xl py-3 rounded-lg shadow-lg transition-all hover:scale-105">
+        Guardar
+      </button>
+    </div>
+  </div>
+
+  <!-- Game Screen -->
+  <div id="app" class="hidden min-h-screen flex flex-col items-center justify-center bg-gray-100 gap-6">
     <!-- Score display (temporary) -->
     <div class="flex gap-8 text-lg font-semibold">
       <div class="text-green-600">Matches: <span id="score-hits">0</span></div>

@@ -5,6 +5,7 @@
 
 import { TutorialSequence } from './ui/tutorial-sequence.js'
 import { TutorialSteps } from './ui/tutorial-steps.js'
+import { markTutorialAsSeen } from './utils/storage.js'
 
 const COLORS = [
   '#0077BB', '#EE7733', '#0077BB', '#CCBB44',
@@ -153,7 +154,9 @@ function setupStep3() {
         matchButton.disabled = true
         
         setTimeout(() => {
+          markTutorialAsSeen() // Mark tutorial as completed
           steps.next()
+          setupStep4()
         }, 1500)
       }
     } else {
@@ -205,6 +208,12 @@ function setupStep3() {
       onMatchPress()
     }
   })
+}
+
+// Step 4: Finalization
+function setupStep4() {
+  // Tutorial is already marked as seen when reaching this step
+  // The "Jugar" button will redirect to the main game page
 }
 
 // Initialize: show step 1
