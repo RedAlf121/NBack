@@ -1,6 +1,6 @@
 # Especificaciones técnicas — US-04
 
-## Estado: ❌ No implementada
+## Estado: ✅ Fase 1 implementada (página standalone)
 
 ## Análisis técnico
 
