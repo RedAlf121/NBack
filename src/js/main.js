@@ -11,8 +11,8 @@ const COLORS = [
   '#0077BB', // azul
   '#EE7733', // naranja
   '#CCBB44', // amarillo
-  '#009988', // cian
-  '#AA4499', // magenta
+  '#228833', // verde
+  '#44AA99', // teal
   '#882255', // púrpura oscuro (reemplaza gris para mejor contraste)
 ]
 
