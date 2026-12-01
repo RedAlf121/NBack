@@ -13,7 +13,7 @@ const COLORS = [
   '#CCBB44', // amarillo
   '#009988', // cian
   '#AA4499', // magenta
-  '#BBBBBB', // gris claro
+  '#882255', // púrpura oscuro (reemplaza gris para mejor contraste)
 ]
 
 // Generate the sequence
