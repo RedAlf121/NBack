@@ -12,6 +12,7 @@
 - La animación explica visualmente las reglas del juego
 - La animación es breve y clara
 - No requiere leer texto para entender
+- Se puede salir del tutorial en cualquier momento para volver al menú principal
 
 ## Notas
 

@@ -186,29 +186,39 @@ button:active {
   box-shadow: 0 6px 12px rgba(37, 99, 235, 0.4);
 }
 
-/* Theme toggle */
-.theme-toggle {
+/* Exit link */
+.tutorial-exit {
   position: fixed;
   top: 1rem;
-  left: 1rem;
+  right: 1rem;
   z-index: 50;
-  width: 2.75rem;
-  height: 2.75rem;
-  padding: 0;
-  border-radius: 9999px;
-  background: var(--tutorial-muted-strong);
-  color: var(--tutorial-text);
-  font-size: 1.25rem;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.15);
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+  background: #6b7280;
+  color: #ffffff;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.15);
+  transition:
+    background-color 200ms ease,
+    transform 200ms ease;
 }
 
-.theme-toggle:hover {
-  background: var(--tutorial-muted);
+.tutorial-exit:hover {
+  background: #4b5563;
   transform: scale(1.05);
-  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+}
+
+[data-theme='dark'] .tutorial-exit {
+  background: #374151;
+}
+
+[data-theme='dark'] .tutorial-exit:hover {
+  background: #4b5563;
 }
 
 /* Feedback */

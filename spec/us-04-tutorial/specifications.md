@@ -58,6 +58,12 @@ En lugar de mostrar un estímulo a la vez, el tutorial muestra:
 - Texto: "¡Estás listo para jugar!"
 - Botón grande "Jugar" que redirige a `/` (index.html)
 
+### Salida del tutorial
+
+- Enlace fijo `← Menú` en la esquina superior derecha, visible en todos los pasos.
+- Redirige a `/` para volver al menú principal sin completar el tutorial.
+- Se adapta al tema claro/oscuro del sistema.
+
 ### Componente `TutorialSequence`
 
 ```javascript

@@ -11,47 +11,39 @@
 - El CSS propio del tutorial usa variables CSS definidas en `:root` y sobreescritas en `[data-theme='dark']`.
 - Los anillos de resultados usan clases CSS (`ring-track`, `ring-global`, `ring-detection`) para adaptar sus trazos al tema.
 
-### Resolución y persistencia
+### Resolución del tema
 
 - `src/js/utils/theme.js`:
   - `isValidTheme(theme)` valida `light` / `dark`.
-  - `resolveInitialTheme(stored, systemPrefersDark)` da prioridad al tema guardado y, si no existe, usa la preferencia del sistema.
-  - `nextTheme(current)` devuelve el tema opuesto.
+  - `resolveSystemTheme(prefersDark)` convierte el flag del sistema en `light` / `dark`.
+  - `getSystemTheme()` lee `matchMedia('(prefers-color-scheme: dark)')`.
   - `applyTheme(theme)` actualiza clase, atributo y `color-scheme`.
-  - `initTheme()` resuelve y aplica el tema al cargar.
-- `src/js/utils/storage.js` expone `getStoredTheme()` y `saveTheme(theme)` con la clave `nback_theme`.
-- `src/js/ui/theme-toggle.js` conecta todos los botones `[data-theme-toggle]`, alterna el tema y actualiza icono/etiqueta accesible.
+  - `initTheme()` aplica el tema del sistema y escucha el evento `change` para actualizarlo en vivo.
+- No se guarda ninguna preferencia en `localStorage`: el sistema es la única fuente de verdad.
 
 ### Evitar parpadeo (FOUC)
 
-- `index.html` y `tutorial.html` incluyen un script inline en `<head>` que aplica el tema guardado antes del primer pintado.
-- El script usa la misma clave y la misma regla de resolución que el módulo.
+- `index.html` y `tutorial.html` incluyen un script inline en `<head>` que aplica el tema del sistema antes del primer pintado.
+- El script usa la misma consulta `prefers-color-scheme` que el módulo.
 
 ## Casos extremos y edge cases
 
-- Sin tema guardado: se usa `prefers-color-scheme`; si no está disponible, modo claro.
-- Tema guardado inválido (`neon`, cadena vacía): se ignora y se resuelve como si no existiera.
-- Cambio de tema durante la partida: no altera timers, secuencia ni puntuación.
+- Navegador sin `matchMedia`: se usa el modo claro.
+- Navegador con `matchMedia` pero sin `addEventListener` (Safari antiguo): se usa `addListener`.
+- Cambio de tema del sistema durante la partida: no altera timers, secuencia ni puntuación.
 - Cambio de tema con la pantalla de resultados abierta: los anillos y la tarjeta se adaptan.
-- Navegación entre juego y tutorial: la preferencia se conserva en `localStorage`.
-- `localStorage` bloqueado: el script inline cae en modo claro sin romper la página.
+- Navegación entre juego y tutorial: ambos leen la misma preferencia del sistema.
 
 ## Preparación de tests
 
 `tests/utils/theme.test.js`:
 
 - Validación de temas.
-- Prioridad del tema guardado sobre el sistema.
-- Resolución por preferencia del sistema.
-- Alternancia claro/oscuro.
+- Conversión de la preferencia del sistema.
+- Lectura de `matchMedia` y fallback a claro sin `matchMedia`.
 - Aplicación de clase, atributo y `color-scheme`.
-- Persistencia y rechazo de valores inválidos.
-
-`tests/ui/theme-toggle.test.js`:
-
-- Click en modo claro → modo oscuro y persistencia.
-- Click en modo oscuro → modo claro y persistencia.
-- Icono sol en modo oscuro y luna en modo claro.
+- Aplicación inicial según el sistema.
+- Actualización en vivo cuando cambia la preferencia del sistema.
 
 `tests/setup.js` proporciona un `localStorage` en memoria para el entorno jsdom.
 
