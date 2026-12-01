@@ -19,6 +19,30 @@
     .stimulus-transitioning {
       transition: opacity 150ms ease;
     }
+    @keyframes tutorial-bounce {
+      0%, 100% {
+        transform: translateY(0);
+        opacity: 1;
+      }
+      50% {
+        transform: translateY(-4px);
+        opacity: 0.7;
+      }
+    }
+    @keyframes tutorial-hint-fade {
+      0%, 100% {
+        opacity: 1;
+      }
+      50% {
+        opacity: 0.4;
+      }
+    }
+    .tutorial-highlight {
+      animation: tutorial-bounce 2s ease-in-out infinite;
+    }
+    .tutorial-hint-animate {
+      animation: tutorial-hint-fade 2s ease-in-out infinite;
+    }
   </style>
 </head>
 <body>

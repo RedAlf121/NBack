@@ -215,11 +215,13 @@ function showMainMenu() {
   
   // Highlight tutorial button and show hint on first visit
   if (!hasSeenTutorial()) {
-    tutorialButton.classList.add('ring-4', 'ring-blue-400', 'ring-offset-2', 'animate-pulse')
+    tutorialButton.classList.add('tutorial-highlight')
     tutorialHint.classList.remove('hidden')
+    tutorialHint.classList.add('tutorial-hint-animate')
   } else {
-    tutorialButton.classList.remove('ring-4', 'ring-blue-400', 'ring-offset-2', 'animate-pulse')
+    tutorialButton.classList.remove('tutorial-highlight')
     tutorialHint.classList.add('hidden')
+    tutorialHint.classList.remove('tutorial-hint-animate')
   }
 }
 
