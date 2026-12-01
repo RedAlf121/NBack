@@ -5,10 +5,34 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>NBack Game</title>
   <link rel="stylesheet" href="/styles/main.css" />
+  <style>
+    .match-flash {
+      background-color: #22c55e !important;
+      transform: scale(1.05);
+    }
+    .match-button-transition {
+      transition: all 150ms ease;
+    }
+  </style>
 </head>
 <body>
-  <div id="app" class="min-h-screen flex items-center justify-center bg-gray-100">
+  <div id="app" class="min-h-screen flex flex-col items-center justify-center bg-gray-100 gap-6">
+    <!-- Score display (temporary) -->
+    <div class="flex gap-8 text-lg font-semibold">
+      <div class="text-green-600">Matches: <span id="score-hits">0</span></div>
+      <div class="text-red-600">Fallos: <span id="score-misses">0</span></div>
+    </div>
+
+    <!-- Stimulus display -->
     <div id="stimulus-display" class="w-48 h-48 rounded-lg shadow-lg transition-colors duration-300"></div>
+
+    <!-- Match button -->
+    <button
+      id="match-button"
+      class="match-button-transition px-8 py-3 bg-blue-600 text-white font-bold rounded-lg shadow-md hover:bg-blue-700 active:scale-95"
+    >
+      Match (Espacio)
+    </button>
   </div>
   <script type="module" src="/js/main.js"></script>
 </body>
