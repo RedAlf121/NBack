@@ -44,11 +44,11 @@ export class TutorialSequence {
           arrow.className = 'comparison-arrow'
           arrow.textContent = '↓'
           
-          // Position arrow above the N-back cell
+          // Position arrow above the N-back cell (without highlighting it)
           const nBackIndex = this.currentIndex - this.n
           const nBackCell = arrayEl.children[nBackIndex]
           if (nBackCell) {
-            nBackCell.classList.add('n-back-target')
+            nBackCell.style.position = 'relative'
             nBackCell.appendChild(arrow)
           }
         }

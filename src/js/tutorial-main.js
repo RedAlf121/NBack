@@ -64,11 +64,11 @@ function setupStep2() {
   sequence2.moveTo(2) // Position at index 2 to show the first match
   sequence2.setArrowVisible(true) // Show arrow pointing to N-back
   
-  // Auto-advance to step 3 after 3 seconds
+  // Auto-advance to step 3 after 3.5 seconds
   setTimeout(() => {
     steps.next()
     setupStep3()
-  }, 3000)
+  }, 3500)
 }
 
 // Step 3: Interactive match detection

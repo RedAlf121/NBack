@@ -35,18 +35,19 @@ describe('TutorialSequence', () => {
       expect(cells[0].classList.contains('current')).toBe(true)
     })
 
-    it('marks cell at N-2 as n-back-target when arrow is shown', () => {
+    it('shows arrow above N-back cell when arrow is visible', () => {
       sequence.moveTo(2)
       sequence.setArrowVisible(true)
       const cells = container.querySelectorAll('.tutorial-cell')
       expect(cells[2].classList.contains('current')).toBe(true)
-      expect(cells[0].classList.contains('n-back-target')).toBe(true)
+      expect(cells[0].classList.contains('n-back-target')).toBe(false)
+      expect(cells[0].querySelector('.comparison-arrow')).not.toBeNull()
     })
 
-    it('does not mark n-back-target when arrow is hidden', () => {
+    it('does not show arrow when arrow is hidden', () => {
       sequence.moveTo(2)
       const cells = container.querySelectorAll('.tutorial-cell')
-      expect(cells[0].classList.contains('n-back-target')).toBe(false)
+      expect(cells[0].querySelector('.comparison-arrow')).toBeNull()
     })
   })
 
