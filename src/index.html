@@ -11,10 +11,13 @@
       transform: scale(1.05);
     }
     .match-button-transition {
-      transition: all 150ms ease;
+      transition: background-color 150ms ease, transform 150ms ease;
     }
     #progress-bar {
       transition: width 100ms linear;
+    }
+    .stimulus-transitioning {
+      transition: opacity 150ms ease;
     }
   </style>
 </head>
@@ -29,18 +32,28 @@
     <!-- Stimulus display -->
     <div id="stimulus-display" class="w-48 h-48 rounded-lg shadow-lg transition-colors duration-300"></div>
 
-    <!-- Progress bar (drains from full to empty) -->
+    <!-- Progress bar (drains from full to empty, anchored to the left) -->
     <div id="progress-container" class="w-48 h-2 bg-gray-300 rounded-full overflow-hidden flex justify-start">
       <div id="progress-bar" class="h-full bg-blue-500" style="width: 100%"></div>
     </div>
 
-    <!-- Match button -->
-    <button
-      id="match-button"
-      class="match-button-transition px-8 py-3 bg-blue-600 text-white font-bold rounded-lg shadow-md hover:bg-blue-700 active:scale-95"
-    >
-      Match (Espacio)
-    </button>
+    <!-- Action area: the match button is replaced by the result feedback -->
+    <div class="relative w-48 h-12">
+      <button
+        id="match-button"
+        class="match-button-transition absolute inset-0 w-full bg-blue-600 text-white font-bold rounded-lg shadow-md hover:bg-blue-700 active:scale-95"
+      >
+        Match (Espacio)
+      </button>
+
+      <!-- Plain text result, deliberately styled unlike the button -->
+      <div
+        id="feedback-badge"
+        class="invisible absolute inset-0 flex items-center justify-center text-xl font-bold select-none"
+      >
+        <span id="feedback-text"></span>
+      </div>
+    </div>
   </div>
   <script type="module" src="/js/main.js"></script>
 </body>

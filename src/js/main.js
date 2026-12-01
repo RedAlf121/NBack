@@ -2,7 +2,8 @@ import { generateSequence } from './game/sequence-generator.js'
 import { GameEngine } from './game/game-engine.js'
 import { ResponseTracker } from './game/response-tracker.js'
 import { showStimulus } from './ui/stimulus-display.js'
-import { initMatchButton } from './ui/match-button.js'
+import { initMatchButton, hideMatchButton, showMatchButton } from './ui/match-button.js'
+import { showFeedback, hideFeedback } from './ui/feedback-badge.js'
 import { updateScoreDisplay } from './ui/score-display.js'
 
 const N = 2
@@ -102,6 +103,8 @@ function advanceToNext() {
   // Check if game is finished
   if (currentState.currentIndex >= sequence.length - 1) {
     hideProgressBar()
+    hideMatchButton()
+    hideFeedback()
     if (timerId) clearTimeout(timerId)
     return
   }
@@ -112,7 +115,9 @@ function advanceToNext() {
   showStimulus(newState.currentStimulus)
   markedCurrent = false
 
-  // New stimulus: restart the bar and schedule the next advance
+  // New stimulus: restore the action area and restart the bar
+  hideFeedback()
+  showMatchButton()
   showProgressBar()
   startProgressBar(STIMULUS_INTERVAL_MS)
   timerId = setTimeout(advanceToNext, STIMULUS_INTERVAL_MS)
@@ -131,9 +136,12 @@ function onMatchPress() {
   updateScoreDisplay(stats.hits, stats.misses + stats.falseAlarms)
 
   // Cancel the current timer and wait before the next stimulus.
-  // The bar is hidden so the pause never drives the progress bar.
+  // Bar and button are hidden during the pause; only the result feedback
+  // stays visible, so the pause never drives the progress bar.
   if (timerId) clearTimeout(timerId)
   hideProgressBar()
+  hideMatchButton()
+  showFeedback(state.isMatch ? 'hit' : 'falseAlarm')
   timerId = setTimeout(advanceToNext, POST_RESPONSE_PAUSE_MS)
 }
 

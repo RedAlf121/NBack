@@ -37,6 +37,24 @@ export function initMatchButton(onMatch) {
 }
 
 /**
+ * Hides the match button (keeps its space reserved).
+ */
+export function hideMatchButton() {
+  const button = document.getElementById(BUTTON_ID)
+  if (!button) return
+  button.classList.add('invisible')
+}
+
+/**
+ * Shows the match button again.
+ */
+export function showMatchButton() {
+  const button = document.getElementById(BUTTON_ID)
+  if (!button) return
+  button.classList.remove('invisible')
+}
+
+/**
  * Visual flash feedback on the button.
  */
 function flashButton() {
